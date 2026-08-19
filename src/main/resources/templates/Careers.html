@@ -1,0 +1,215 @@
+<html th:replace="~{base::layout(~{::main})}">
+<body>
+<main>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap');
+  :root{--navy:#0a1628;--navy-mid:#0f2347;--navy-light:#1a3a6b;--gold:#c9a84c;--gold-light:#e8c97a;--white:#fff;--muted:#8ba3c7;--green:#22c55e;}
+  *{margin:0;padding:0;box-sizing:border-box;}
+  .tb{font-family:'DM Sans',sans-serif;background:var(--navy);color:var(--white);overflow-x:hidden;}
+  .con{max-width:1200px;margin:0 auto;padding:0 40px;}
+  .sec-tag{font-size:12px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:var(--gold);display:block;margin-bottom:12px;}
+  .sec-title{font-family:'Playfair Display',serif;font-size:clamp(28px,4vw,48px);font-weight:700;line-height:1.2;margin-bottom:14px;}
+  .sec-header{text-align:center;margin-bottom:56px;}
+  .btn-gold{background:linear-gradient(135deg,var(--gold),var(--gold-light));color:var(--navy);padding:15px 32px;border-radius:6px;font-weight:700;font-size:15px;text-decoration:none;display:inline-block;transition:all .3s;}
+  .btn-gold:hover{transform:translateY(-2px);box-shadow:0 12px 40px rgba(201,168,76,.35);}
+  .btn-ghost{border:1px solid rgba(255,255,255,.18);color:var(--white);padding:15px 32px;border-radius:6px;font-size:15px;text-decoration:none;display:inline-block;transition:all .3s;}
+  .btn-ghost:hover{border-color:rgba(255,255,255,.45);}
+
+  /* HERO */
+  .cr-hero{padding:130px 0 90px;background:linear-gradient(135deg,#020b1a,#0a1628,#0d2050);position:relative;overflow:hidden;}
+  .cr-hero::before{content:'';position:absolute;top:0;right:0;bottom:0;width:50%;background:radial-gradient(ellipse at right center,rgba(201,168,76,.06) 0%,transparent 70%);}
+  .cr-hero-grid{display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:center;position:relative;z-index:2;}
+  .cr-eyebrow{display:inline-flex;align-items:center;gap:10px;background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.3);padding:8px 20px;border-radius:50px;font-size:12px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--green);margin-bottom:24px;}
+  .hdot{width:8px;height:8px;background:var(--green);border-radius:50%;animation:blink 1.5s infinite;}
+  @keyframes blink{0%,100%{opacity:1;}50%{opacity:.3;}}
+  .cr-hero h1{font-family:'Playfair Display',serif;font-size:clamp(38px,5vw,66px);font-weight:900;line-height:1.1;margin-bottom:20px;}
+  .cr-hero h1 em{font-style:italic;color:var(--gold);}
+  .cr-hero p{font-size:17px;color:var(--muted);line-height:1.8;margin-bottom:36px;}
+  .cr-btn-row{display:flex;gap:14px;flex-wrap:wrap;}
+  .mini-perks{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  .mini-perk{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:20px;}
+  .mini-perk-icon{font-size:24px;margin-bottom:8px;}
+  .mini-perk h4{font-size:14px;font-weight:600;margin-bottom:3px;}
+  .mini-perk p{font-size:12px;color:var(--muted);}
+
+  /* NUMBERS */
+  .nums{background:rgba(201,168,76,.05);border-top:1px solid rgba(201,168,76,.12);border-bottom:1px solid rgba(201,168,76,.12);padding:40px 0;}
+  .nums-row{display:grid;grid-template-columns:repeat(4,1fr);}
+  .num-item{text-align:center;padding:16px;border-right:1px solid rgba(255,255,255,.06);}
+  .num-item:last-child{border-right:none;}
+  .num{font-family:'Playfair Display',serif;font-size:44px;font-weight:900;color:var(--gold);}
+  .num-lbl{font-size:13px;color:var(--muted);margin-top:4px;}
+
+  /* CULTURE */
+  .culture{padding:90px 0;background:var(--navy-mid);}
+  .culture-grid{display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:center;}
+  .culture-body{font-size:16px;color:var(--muted);line-height:1.9;}
+  .culture-cards{display:flex;flex-direction:column;gap:14px;}
+  .culture-card{display:flex;align-items:flex-start;gap:18px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:20px;transition:all .3s;}
+  .culture-card:hover{border-color:rgba(201,168,76,.22);}
+  .culture-card-icon{font-size:26px;flex-shrink:0;}
+  .culture-card h4{font-size:15px;font-weight:600;margin-bottom:3px;}
+  .culture-card p{font-size:13px;color:var(--muted);}
+
+  /* PERKS */
+  .perks{padding:90px 0;background:var(--navy);}
+  .perks-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;}
+  .perk-card{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:14px;padding:32px 26px;transition:all .3s;}
+  .perk-card:hover{border-color:rgba(201,168,76,.2);transform:translateY(-3px);}
+  .perk-icon{font-size:34px;margin-bottom:16px;display:block;}
+  .perk-card h3{font-size:17px;font-weight:600;margin-bottom:8px;}
+  .perk-card p{font-size:13px;color:var(--muted);line-height:1.7;}
+
+  /* JOB LISTINGS */
+  .jobs{padding:90px 0;background:#050f22;}
+  .dept-hdr{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted);padding:24px 0 10px;border-bottom:1px solid rgba(255,255,255,.06);margin-bottom:14px;}
+  .job-row{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-radius:10px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);margin-bottom:10px;transition:all .3s;}
+  .job-row:hover{border-color:rgba(201,168,76,.22);background:rgba(201,168,76,.04);}
+  .job-left{display:flex;align-items:center;gap:20px;flex-wrap:wrap;}
+  .job-title{font-size:15px;font-weight:600;}
+  .job-tags{display:flex;gap:8px;flex-wrap:wrap;}
+  .jtag{background:rgba(255,255,255,.06);color:var(--muted);padding:3px 11px;border-radius:50px;font-size:11px;}
+  .jtag.remote{background:rgba(34,197,94,.1);color:var(--green);}
+  .job-right{display:flex;align-items:center;gap:14px;flex-shrink:0;}
+  .job-loc{font-size:13px;color:var(--muted);}
+  .apply-btn{background:rgba(201,168,76,.1);border:1px solid rgba(201,168,76,.3);color:var(--gold);padding:7px 18px;border-radius:6px;font-size:13px;font-weight:600;text-decoration:none;transition:all .3s;}
+  .apply-btn:hover{background:rgba(201,168,76,.2);}
+
+  /* PROCESS */
+  .process{padding:80px 0;background:var(--navy-mid);}
+  .proc-steps{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;position:relative;}
+  .proc-step{text-align:center;}
+  .proc-num{width:52px;height:52px;border-radius:50%;background:var(--navy);border:2px solid var(--gold);color:var(--gold);font-weight:700;font-size:17px;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;}
+  .proc-step h4{font-size:14px;font-weight:600;margin-bottom:5px;}
+  .proc-step p{font-size:12px;color:var(--muted);line-height:1.5;}
+
+  @media(max-width:900px){.cr-hero-grid,.culture-grid{grid-template-columns:1fr;gap:40px;}.nums-row{grid-template-columns:1fr 1fr;}.perks-grid{grid-template-columns:1fr 1fr;}.proc-steps{grid-template-columns:1fr 1fr;}}
+  @media(max-width:600px){.con{padding:0 18px;}.perks-grid{grid-template-columns:1fr;}.job-left{flex-direction:column;align-items:flex-start;gap:8px;}}
+</style>
+
+<div class="tb row">
+
+  <!-- HERO -->
+  <section class="cr-hero">
+    <div class="con">
+      <div class="cr-hero-grid">
+        <div>
+          <div class="cr-eyebrow"><span class="hdot"></span> We're Actively Hiring</div>
+          <h1>Build India's Biggest <em>Electronics</em> Marketplace</h1>
+          <p>TechBazaar is growing fast and we need passionate people to join us. Help millions of Indians buy and sell electronics smarter, easier, and better.</p>
+          <div class="cr-btn-row">
+            <a href="#jobs" class="btn-gold">View Open Roles</a>
+            <a href="#culture" class="btn-ghost">Our Culture →</a>
+          </div>
+        </div>
+        <div class="mini-perks">
+          <div class="mini-perk"><div class="mini-perk-icon">💰</div><h4>Competitive Pay</h4><p>Salaries benchmarked at top-of-market for every role</p></div>
+          <div class="mini-perk"><div class="mini-perk-icon">🌍</div><h4>Hybrid &amp; Remote</h4><p>Flexible work — office in Bangalore, Delhi &amp; Mumbai</p></div>
+          <div class="mini-perk"><div class="mini-perk-icon">📈</div><h4>ESOPs for All</h4><p>Every full-time employee gets equity in TechBazaar</p></div>
+          <div class="mini-perk"><div class="mini-perk-icon">🏥</div><h4>Full Health Cover</h4><p>Medical insurance for you, spouse, kids &amp; parents</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- NUMBERS -->
+  <section class="nums">
+    <div class="con">
+      <div class="nums-row">
+        <div class="num-item"><div class="num">350+</div><div class="num-lbl">Team Members</div></div>
+        <div class="num-item"><div class="num">8</div><div class="num-lbl">Cities with Offices</div></div>
+        <div class="num-item"><div class="num">4.7★</div><div class="num-lbl">Glassdoor Rating</div></div>
+        <div class="num-item"><div class="num">32</div><div class="num-lbl">Open Positions</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CULTURE -->
+  <section class="culture" id="culture">
+    <div class="con">
+      <div class="culture-grid">
+        <div>
+          <span class="sec-tag">Life at TechBazaar</span>
+          <h2 class="sec-title">A Culture That Moves as Fast as Our Deliveries</h2>
+          <p class="culture-body">We're a startup in growth mode — scrappy, ambitious, and incredibly fast. At TechBazaar, you'll own real problems from Day 1, work alongside sharp teammates, and see the direct impact of your work on millions of Indians shopping for electronics every day.</p>
+        </div>
+        <div class="culture-cards">
+          <div class="culture-card"><div class="culture-card-icon">🚀</div><div><h4>Move Fast, Ship Often</h4><p>We iterate in days, not months. If you love speed and seeing your work go live quickly, you'll love it here.</p></div></div>
+          <div class="culture-card"><div class="culture-card-icon">🤝</div><div><h4>Ownership Mindset</h4><p>Everyone at TechBazaar is an owner. You'll be trusted with real responsibility and given full context to make good decisions.</p></div></div>
+          <div class="culture-card"><div class="culture-card-icon">📚</div><div><h4>Learn as You Build</h4><p>Monthly learning days, internal knowledge sessions, and an annual ₹50,000 learning budget for every employee.</p></div></div>
+          <div class="culture-card"><div class="culture-card-icon">🌈</div><div><h4>Diverse & Inclusive</h4><p>38% women in tech roles and growing. We actively hire from Tier-2 &amp; Tier-3 cities and offer full relocation support.</p></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PERKS -->
+  <section class="perks">
+    <div class="con">
+      <div class="sec-header">
+        <span class="sec-tag">Perks & Benefits</span>
+        <h2 class="sec-title">We Take Care of Our People</h2>
+      </div>
+      <div class="perks-grid">
+        <div class="perk-card"><span class="perk-icon">📈</span><h3>ESOP Ownership</h3><p>All full-time employees get stock options. When TechBazaar wins, every team member wins too.</p></div>
+        <div class="perk-card"><span class="perk-icon">🏥</span><h3>Comprehensive Health Insurance</h3><p>Fully paid medical coverage for you, your spouse, children, and parents — no sub-limits or copays.</p></div>
+        <div class="perk-card"><span class="perk-icon">👶</span><h3>Parental Leave</h3><p>26 weeks paid maternity leave, 4 weeks paid paternity leave. For both biological and adoptive parents.</p></div>
+        <div class="perk-card"><span class="perk-icon">🖥️</span><h3>Work-from-Home Setup</h3><p>₹30,000 one-time home office allowance. Monthly internet and mobile reimbursement included.</p></div>
+        <div class="perk-card"><span class="perk-icon">🎓</span><h3>₹50K Annual Learning Budget</h3><p>Courses, certifications, conferences, books — spend it on anything that helps you grow professionally.</p></div>
+        <div class="perk-card"><span class="perk-icon">🎉</span><h3>Team Offsites & Fun</h3><p>Quarterly team outings, annual company offsite, Friday game hours, and a fully stocked office pantry.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- JOB LISTINGS -->
+  <section class="jobs" id="jobs">
+    <div class="con">
+      <div class="sec-header">
+        <span class="sec-tag">Open Positions</span>
+        <h2 class="sec-title">Find Your Role at TechBazaar</h2>
+        <p style="color:var(--muted);font-size:15px;margin-top:8px;">32 open roles across Product, Engineering, Ops, Marketing &amp; More</p>
+      </div>
+
+      <div class="dept-hdr">⚙️ Engineering & Technology</div>
+      <div class="job-row"><div class="job-left"><div class="job-title">Senior Backend Engineer — Java / Spring Boot</div><div class="job-tags"><span class="jtag remote">Remote</span><span class="jtag">Senior</span><span class="jtag">Full-Time</span></div></div><div class="job-right"><span class="job-loc">📍 Bangalore / Remote</span><a href="#" class="apply-btn">Apply</a></div></div>
+      <div class="job-row"><div class="job-left"><div class="job-title">Frontend Engineer — React.js</div><div class="job-tags"><span class="jtag remote">Remote</span><span class="jtag">Mid-Level</span><span class="jtag">Full-Time</span></div></div><div class="job-right"><span class="job-loc">📍 Bangalore / Remote</span><a href="#" class="apply-btn">Apply</a></div></div>
+      <div class="job-row"><div class="job-left"><div class="job-title">Android Developer (Kotlin)</div><div class="job-tags"><span class="jtag">Hybrid</span><span class="jtag">Senior</span><span class="jtag">Full-Time</span></div></div><div class="job-right"><span class="job-loc">📍 Bangalore</span><a href="#" class="apply-btn">Apply</a></div></div>
+      <div class="job-row"><div class="job-left"><div class="job-title">Data Engineer — Spark / Kafka</div><div class="job-tags"><span class="jtag remote">Remote</span><span class="jtag">Senior</span><span class="jtag">Full-Time</span></div></div><div class="job-right"><span class="job-loc">📍 Remote India</span><a href="#" class="apply-btn">Apply</a></div></div>
+
+      <div class="dept-hdr" style="margin-top:24px;">📦 Operations & Supply Chain</div>
+      <div class="job-row"><div class="job-left"><div class="job-title">Logistics & Delivery Manager</div><div class="job-tags"><span class="jtag">On-Site</span><span class="jtag">Mid-Level</span><span class="jtag">Full-Time</span></div></div><div class="job-right"><span class="job-loc">📍 Delhi NCR</span><a href="#" class="apply-btn">Apply</a></div></div>
+      <div class="job-row"><div class="job-left"><div class="job-title">Seller Acquisition Manager</div><div class="job-tags"><span class="jtag">Hybrid</span><span class="jtag">Mid-Level</span><span class="jtag">Full-Time</span></div></div><div class="job-right"><span class="job-loc">📍 Mumbai / Hyderabad</span><a href="#" class="apply-btn">Apply</a></div></div>
+      <div class="job-row"><div class="job-left"><div class="job-title">Category Manager — Consumer Electronics</div><div class="job-tags"><span class="jtag">Hybrid</span><span class="jtag">Senior</span><span class="jtag">Full-Time</span></div></div><div class="job-right"><span class="job-loc">📍 Bangalore</span><a href="#" class="apply-btn">Apply</a></div></div>
+
+      <div class="dept-hdr" style="margin-top:24px;">🎨 Design & Product</div>
+      <div class="job-row"><div class="job-left"><div class="job-title">Senior Product Designer (UX/UI)</div><div class="job-tags"><span class="jtag remote">Remote</span><span class="jtag">Senior</span><span class="jtag">Full-Time</span></div></div><div class="job-right"><span class="job-loc">📍 Remote India</span><a href="#" class="apply-btn">Apply</a></div></div>
+      <div class="job-row"><div class="job-left"><div class="job-title">Product Manager — Buyer Experience</div><div class="job-tags"><span class="jtag">Hybrid</span><span class="jtag">Mid-Level</span><span class="jtag">Full-Time</span></div></div><div class="job-right"><span class="job-loc">📍 Bangalore</span><a href="#" class="apply-btn">Apply</a></div></div>
+
+      <div class="dept-hdr" style="margin-top:24px;">📢 Marketing & Growth</div>
+      <div class="job-row"><div class="job-left"><div class="job-title">Performance Marketing Manager (Google / Meta)</div><div class="job-tags"><span class="jtag remote">Remote</span><span class="jtag">Mid-Level</span><span class="jtag">Full-Time</span></div></div><div class="job-right"><span class="job-loc">📍 Remote India</span><a href="#" class="apply-btn">Apply</a></div></div>
+      <div class="job-row"><div class="job-left"><div class="job-title">Content Marketing Lead</div><div class="job-tags"><span class="jtag remote">Remote</span><span class="jtag">Mid-Level</span><span class="jtag">Full-Time</span></div></div><div class="job-right"><span class="job-loc">📍 Remote India</span><a href="#" class="apply-btn">Apply</a></div></div>
+    </div>
+  </section>
+
+  <!-- PROCESS -->
+  <section class="process">
+    <div class="con">
+      <div class="sec-header">
+        <span class="sec-tag">Hiring Process</span>
+        <h2 class="sec-title">Simple, Fast, Transparent</h2>
+        <p style="color:var(--muted);font-size:15px;margin-top:8px;">Our average time from application to offer is just 10–14 days.</p>
+      </div>
+      <div class="proc-steps">
+        <div class="proc-step"><div class="proc-num">1</div><h4>Apply Online</h4><p>Submit your resume. A real human reads every single application — no ATS black holes.</p></div>
+        <div class="proc-step"><div class="proc-num">2</div><h4>Screening Call</h4><p>20-min call with our talent team. We learn about you; you ask us anything.</p></div>
+        <div class="proc-step"><div class="proc-num">3</div><h4>Skills Assessment</h4><p>A practical take-home task that mirrors real work — not algorithm puzzles.</p></div>
+        <div class="proc-step"><div class="proc-num">4</div><h4>Team Interviews</h4><p>2–3 conversations with your future team. No trick questions, just real discussions.</p></div>
+        <div class="proc-step"><div class="proc-num">5</div><h4>Offer & Welcome</h4><p>Quick decision, competitive offer, and a warm onboarding experience on your first day.</p></div>
+      </div>
+    </div>
+  </section>
+
+</div>
+</main>
+</body>
+</html>

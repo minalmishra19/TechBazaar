@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Become a Seller - TechBazaar</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<style>
+/* SAME THEME */
+body {
+  background: linear-gradient(160deg, #020b1a, #0a1628, #0c1c40);
+  font-family: 'DM Sans', sans-serif;
+}
+
+.auth-card {
+  background: rgba(255,255,255,.03);
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 16px;
+  backdrop-filter: blur(10px);
+}
+
+.auth-title {
+  font-family: 'Playfair Display', serif;
+  font-weight: 800;
+  color: #fff;
+}
+
+.form-control, .form-select, textarea {
+  background: rgba(255,255,255,.05);
+  border: 1px solid rgba(255,255,255,.12);
+  color: white;
+}
+
+.form-control::placeholder { color: #9fb3d1; }
+
+.form-control:focus, .form-select:focus {
+  border-color: #c9a84c;
+  box-shadow: 0 0 0 .15rem rgba(201,168,76,.25);
+}
+
+.form-label { color: #8ba3c7; }
+
+.btn-gold {
+  background: linear-gradient(135deg,#c9a84c,#e8c97a);
+  color:#0a1628;
+  font-weight:600;
+}
+
+.section-title {
+  color:#c9a84c;
+  font-weight:600;
+  margin-top:20px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container py-5">
+	<div class="card auth-card p-5">
+		<div class="text-center mb-4">
+		  <h2 class="auth-title">Become a Seller</h2>
+		  <p class="text-secondary">Start selling your products on TechBazaar</p>
+		</div>
+
+		<form action="/RegisterSeller" method="post" enctype="multipart/form-data" th:object="${dto}">
+		
+			<!-- BASIC INFO -->
+			<h5 class="section-title">Basic Information</h5>
+			<div class="row g-3">
+				<div class="col-md-6">
+					<label class="form-label">Full Name</label>
+					<input type="text" th:field="*{name}" class="form-control" placeholder="Enter Name..." required>
+				</div>
+				<div class="col-md-6">
+					<label class="form-label">Email</label>
+					<input type="email" th:field="*{email}" placeholder="Enter Email..." class="form-control" required>
+				</div>
+				<div class="col-md-6">
+					<label class="form-label">Contact</label>
+					<input type="text" th:field="*{contactNo}" placeholder="Enter Contact..." pattern="[6-9]\d{9}" class="form-control" required>
+				</div>
+		
+				<div class="col-md-6">
+					<label class="form-label">Password</label>
+					<input type="password" th:field="*{password}" placeholder="Enter Password..." class="form-control" required>
+				</div>
+		
+				<div class="col-md-6 text-dark">
+					<label class="form-label">Gender</label>
+					<select th:field="*{gender}" class="form-select">
+						<option value="" class="text-dark">Select</option>
+						<option value="Male" class="text-dark">Male</option>
+						<option value="Female" class="text-dark">Female</option>
+						<option value="Other" class="text-dark">Other</option>
+					</select>
+				</div>
+				
+				<div class="col-md-6">
+					<label class="form-label">Profile Picture</label>
+					<input type="file" name="profilePic" class="form-control">
+				</div>
+			</div>
+		
+			<!-- KYC -->
+			<h5 class="section-title">KYC Details</h5>
+			<div class="row g-3">
+		
+				<div class="col-md-6">
+					<label class="form-label">PAN Card</label>
+					<input type="text" th:field="*{panCard}" class="form-control" placeholder="ABCDE1234F">
+				</div>
+			
+				<div class="col-md-6">
+					<label class="form-label">Aadhaar No</label>
+					<input type="text" th:field="*{aadharNo}" placeholder="1234 1234 1234" maxlength="12" class="form-control">
+				</div>
+			
+				<div class="col-md-12">
+					<label class="form-label">GST Number</label>
+					<input type="text" th:field="*{gstNo}" placeholder="09ABCDE1234F1Z5" class="form-control">
+				</div>
+			</div>
+		
+			<!-- ADDRESS -->
+			<h5 class="section-title">Business Address</h5>
+			<div class="row g-3">
+				<div class="col-12">
+					<label class="form-label">Address</label>
+					<textarea th:field="*{address}" placeholder="Enter complete address" class="form-control" rows="3"></textarea>
+				</div>
+			</div>
+		
+			<!-- SUBMIT -->
+			<div class="text-end mt-4">
+				<button type="submit" class="btn btn-gold px-4">Register as Seller</button>
+			</div>
+		</form>
+
+		<div class="text-center mt-4 text-white">
+			Already have account? <a href="/Login" style="color:#c9a84c;">Login</a>
+		</div>
+	</div>
+</div>
+
+<script>
+	var msg = "[[${msg}]]";
+	if(msg!=""){
+	  alert(msg);
+	}
+</script>
+
+</body>
+</html>

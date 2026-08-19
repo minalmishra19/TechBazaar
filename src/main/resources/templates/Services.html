@@ -1,0 +1,260 @@
+<html th:replace="~{base::layout(~{::main})}">
+<body>
+<main>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap');
+  :root{--navy:#0a1628;--navy-mid:#0f2347;--navy-light:#1a3a6b;--gold:#c9a84c;--gold-light:#e8c97a;--white:#fff;--muted:#8ba3c7;}
+  *{margin:0;padding:0;box-sizing:border-box;}
+  .tb{font-family:'DM Sans',sans-serif;background:var(--navy);color:var(--white);overflow-x:hidden;}
+  .con{max-width:1200px;margin:0 auto;padding:0 40px;}
+  .eyebrow{display:inline-flex;align-items:center;gap:10px;background:rgba(201,168,76,.1);border:1px solid rgba(201,168,76,.3);padding:8px 20px;border-radius:50px;font-size:12px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:24px;}
+  .sec-tag{font-size:12px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:var(--gold);display:block;margin-bottom:12px;}
+  .sec-title{font-family:'Playfair Display',serif;font-size:clamp(30px,4vw,50px);font-weight:700;line-height:1.2;margin-bottom:16px;}
+  .sec-header{text-align:center;margin-bottom:60px;}
+  .btn-gold{background:linear-gradient(135deg,var(--gold),var(--gold-light));color:var(--navy);padding:15px 32px;border-radius:6px;font-weight:700;font-size:15px;text-decoration:none;display:inline-block;transition:all .3s;}
+  .btn-gold:hover{transform:translateY(-2px);box-shadow:0 12px 40px rgba(201,168,76,.35);}
+  .btn-ghost{border:1px solid rgba(255,255,255,.18);color:var(--white);padding:15px 32px;border-radius:6px;font-size:15px;text-decoration:none;display:inline-block;transition:all .3s;}
+  .btn-ghost:hover{border-color:rgba(255,255,255,.45);}
+
+  /* HERO */
+  .sv-hero{padding:130px 0 90px;background:linear-gradient(160deg,#020b1a,#0a1628,#0d1f44);text-align:center;position:relative;overflow:hidden;}
+  .sv-hero::before{content:'SERVICES';position:absolute;font-family:'Playfair Display',serif;font-size:180px;font-weight:900;color:rgba(255,255,255,.015);top:50%;left:50%;transform:translate(-50%,-50%);white-space:nowrap;user-select:none;}
+  .sv-hero h1{font-family:'Playfair Display',serif;font-size:clamp(38px,5.5vw,68px);font-weight:900;line-height:1.1;margin-bottom:20px;position:relative;z-index:2;}
+  .sv-hero h1 em{font-style:italic;color:var(--gold);}
+  .sv-hero p{font-size:18px;color:var(--muted);max-width:600px;margin:0 auto 40px;line-height:1.8;position:relative;z-index:2;}
+
+  /* FEATURED SPLIT */
+  .feat-split{padding:90px 0;background:var(--navy);}
+  .feat-grid{display:grid;grid-template-columns:1fr 1fr;gap:40px;}
+  .feat-card{border-radius:20px;padding:44px;position:relative;overflow:hidden;}
+  .feat-card.buyer{background:linear-gradient(135deg,rgba(201,168,76,.1),rgba(255,255,255,.03));border:1px solid rgba(201,168,76,.25);}
+  .feat-card.seller{background:linear-gradient(135deg,rgba(26,58,107,.4),rgba(15,35,71,.6));border:1px solid rgba(255,255,255,.1);}
+  .feat-card h2{font-family:'Playfair Display',serif;font-size:32px;font-weight:700;margin-bottom:12px;}
+  .feat-card>p{font-size:15px;color:var(--muted);line-height:1.7;margin-bottom:28px;}
+  .feat-list{list-style:none;}
+  .feat-list li{display:flex;align-items:center;gap:10px;font-size:14px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.05);color:var(--white);}
+  .feat-list li:last-child{border-bottom:none;}
+  .feat-list li::before{content:'✓';color:var(--gold);font-weight:700;}
+  .feat-badge{display:inline-block;background:var(--gold);color:var(--navy);padding:4px 14px;border-radius:50px;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:16px;}
+
+  /* BUYER SERVICES */
+  .buyer-services{padding:90px 0;background:var(--navy-mid);}
+  .bsvc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;}
+  .bsvc-card{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:32px 26px;transition:all .35s;position:relative;overflow:hidden;}
+  .bsvc-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--gold),var(--gold-light));transform:scaleX(0);transform-origin:left;transition:transform .35s;}
+  .bsvc-card:hover{transform:translateY(-5px);border-color:rgba(201,168,76,.25);}
+  .bsvc-card:hover::after{transform:scaleX(1);}
+  .bsvc-icon{width:54px;height:54px;background:rgba(201,168,76,.08);border:1px solid rgba(201,168,76,.2);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:26px;margin-bottom:20px;}
+  .bsvc-card h3{font-size:18px;font-weight:600;margin-bottom:10px;}
+  .bsvc-card p{font-size:14px;color:var(--muted);line-height:1.7;}
+
+  /* SELLER SERVICES */
+  .seller-services{padding:90px 0;background:#050f22;}
+  .ssvc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;}
+  .ssvc-card{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:14px;padding:32px 26px;transition:all .3s;}
+  .ssvc-card:hover{border-color:rgba(201,168,76,.2);transform:translateY(-3px);}
+  .ssvc-icon{font-size:32px;margin-bottom:16px;display:block;}
+  .ssvc-card h3{font-size:17px;font-weight:600;margin-bottom:8px;}
+  .ssvc-card p{font-size:13px;color:var(--muted);line-height:1.7;}
+
+  /* DELIVERY / PAYMENT FEATURES */
+  .features{padding:90px 0;background:var(--navy);}
+  .features-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:30px;}
+  .feat-row{display:flex;gap:20px;align-items:flex-start;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:24px;transition:all .3s;}
+  .feat-row:hover{border-color:rgba(201,168,76,.2);}
+  .feat-row-icon{font-size:32px;flex-shrink:0;}
+  .feat-row h4{font-size:16px;font-weight:600;margin-bottom:6px;}
+  .feat-row p{font-size:13px;color:var(--muted);line-height:1.7;}
+
+  /* BRANDS */
+  .brands{padding:70px 0;background:rgba(201,168,76,.04);border-top:1px solid rgba(201,168,76,.1);border-bottom:1px solid rgba(201,168,76,.1);}
+  .brands-label{text-align:center;font-size:12px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:28px;}
+  .brands-row{display:flex;justify-content:center;align-items:center;gap:40px;flex-wrap:wrap;}
+  .brand-item{font-size:16px;font-weight:700;color:rgba(255,255,255,.2);letter-spacing:1px;text-transform:uppercase;transition:color .3s;}
+  .brand-item:hover{color:rgba(255,255,255,.5);}
+
+  /* CTA */
+  .cta-strip{padding:90px 0;background:linear-gradient(135deg,var(--navy-light),var(--navy-mid));text-align:center;}
+  .cta-strip h2{font-family:'Playfair Display',serif;font-size:clamp(28px,4vw,50px);font-weight:700;margin-bottom:14px;}
+  .cta-strip p{font-size:17px;color:var(--muted);margin-bottom:36px;}
+  .cta-row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;}
+
+  @media(max-width:900px){.feat-grid,.bsvc-grid,.ssvc-grid,.features-grid{grid-template-columns:1fr;}};
+  @media(max-width:600px){.con{padding:0 18px;}.bsvc-grid,.ssvc-grid{grid-template-columns:1fr;}}
+</style>
+
+<div class="tb row">
+
+  <!-- HERO -->
+  <section class="sv-hero">
+    <div class="con">
+      <div class="eyebrow">What We Offer</div>
+      <h1>Services Built for <em>Buyers</em> &amp; <em>Sellers</em></h1>
+      <p>Whether you're looking to buy the latest electronics at the best price or want to grow your electronics business by selling to millions — TechBazaar has everything you need.</p>
+    </div>
+  </section>
+
+  <!-- FEATURED SPLIT -->
+  <section class="feat-split">
+    <div class="con">
+      <div class="feat-grid">
+        <div class="feat-card buyer">
+          <div class="feat-badge">⭐ For Buyers</div>
+          <h2>Shop Smarter, Save More</h2>
+          <p>Access 50,000+ electronics products from 8,000+ verified sellers with the best prices guaranteed and complete buyer protection.</p>
+          <ul class="feat-list">
+            <li>Compare prices from multiple sellers instantly</li>
+            <li>Genuine products from verified sellers only</li>
+            <li>No-cost EMI on orders above ₹5,000</li>
+            <li>Same-day delivery in 50+ cities</li>
+            <li>7-day hassle-free return policy</li>
+            <li>TechBazaar Buyer Guarantee on every order</li>
+          </ul>
+        </div>
+        <div class="feat-card seller">
+          <div class="feat-badge" style="background:rgba(201,168,76,.15);color:var(--gold);">🏪 For Sellers</div>
+          <h2>Sell More, Grow Faster</h2>
+          <p>Join 8,000+ sellers already earning on TechBazaar. Reach millions of active buyers, manage orders easily, and get paid reliably.</p>
+          <ul class="feat-list">
+            <li>Free seller registration — no monthly fees</li>
+            <li>Dedicated seller dashboard & analytics</li>
+            <li>Logistics support with 20+ courier partners</li>
+            <li>Payment settled in 7 days of delivery</li>
+            <li>Advertising & promotional tools available</li>
+            <li>24/7 dedicated seller support team</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BUYER SERVICES -->
+  <section class="buyer-services">
+    <div class="con">
+      <div class="sec-header">
+        <span class="sec-tag">Buyer Services</span>
+        <h2 class="sec-title">Everything You Need as a Buyer</h2>
+        <p style="color:var(--muted);font-size:16px;max-width:500px;margin:0 auto;">Shop with total confidence — from discovery to delivery and beyond.</p>
+      </div>
+      <div class="bsvc-grid">
+        <div class="bsvc-card">
+          <div class="bsvc-icon">🔍</div>
+          <h3>Smart Product Discovery</h3>
+          <p>Advanced filters by brand, price, energy rating, size, and features. Find the perfect AC, TV, or Fridge in under 60 seconds.</p>
+        </div>
+        <div class="bsvc-card">
+          <div class="bsvc-icon">⚖️</div>
+          <h3>Price Comparison Engine</h3>
+          <p>See prices from all sellers for the same product side by side. Always buy at the lowest available price with one click.</p>
+        </div>
+        <div class="bsvc-card">
+          <div class="bsvc-icon">💳</div>
+          <h3>Flexible Payment Options</h3>
+          <p>Pay via UPI, debit/credit card, net banking, COD, or no-cost EMI. Over 25 payment methods accepted with full encryption.</p>
+        </div>
+        <div class="bsvc-card">
+          <div class="bsvc-icon">🚚</div>
+          <h3>Fast & Tracked Delivery</h3>
+          <p>Same-day delivery in metro cities, next-day in Tier-2 cities, and scheduled delivery at your convenience for large appliances.</p>
+        </div>
+        <div class="bsvc-card">
+          <div class="bsvc-icon">🛡️</div>
+          <h3>TechBazaar Buyer Guarantee</h3>
+          <p>If your product is damaged, fake, or not as described, we refund you in full — no arguments, no delays. 100% guaranteed.</p>
+        </div>
+        <div class="bsvc-card">
+          <div class="bsvc-icon">🔧</div>
+          <h3>Installation & Demo Services</h3>
+          <p>Book professional installation for ACs, Washing Machines, Refrigerators, and TVs directly from the product page at checkout.</p>
+        </div>
+        <div class="bsvc-card">
+          <div class="bsvc-icon">⭐</div>
+          <h3>Genuine Ratings & Reviews</h3>
+          <p>Only verified buyers can leave reviews. Read honest opinions from real customers who've actually purchased the product.</p>
+        </div>
+        <div class="bsvc-card">
+          <div class="bsvc-icon">🎁</div>
+          <h3>Deals, Offers & Cashback</h3>
+          <p>Daily flash sales, festive season mega deals, bank cashback offers, and exclusive TechBazaar member discounts — all year round.</p>
+        </div>
+        <div class="bsvc-card">
+          <div class="bsvc-icon">📞</div>
+          <h3>24/7 Customer Support</h3>
+          <p>Contact us via chat, call, or email anytime. Support in Hindi, English, and 8 regional languages. Average response: 3 minutes.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SELLER SERVICES -->
+  <section class="seller-services">
+    <div class="con">
+      <div class="sec-header">
+        <span class="sec-tag">Seller Services</span>
+        <h2 class="sec-title">Tools to Grow Your Electronics Business</h2>
+        <p style="color:var(--muted);font-size:16px;max-width:500px;margin:0 auto;">Everything a seller needs to list, manage, and scale on TechBazaar.</p>
+      </div>
+      <div class="ssvc-grid">
+        <div class="ssvc-card"><span class="ssvc-icon">📊</span><h3>Seller Dashboard & Analytics</h3><p>Real-time sales data, order tracking, revenue reports, return analysis, and customer insights — all in one powerful dashboard.</p></div>
+        <div class="ssvc-card"><span class="ssvc-icon">📦</span><h3>Inventory Management</h3><p>Manage stock levels, get low-stock alerts, bulk upload products via CSV/Excel, and sync inventory across your catalogue easily.</p></div>
+        <div class="ssvc-card"><span class="ssvc-icon">🚛</span><h3>Logistics & Shipping Support</h3><p>Access 20+ courier partners at discounted rates. Auto-assign the best courier for each order based on price, speed, and location.</p></div>
+        <div class="ssvc-card"><span class="ssvc-icon">💰</span><h3>Reliable Payments</h3><p>Payments deposited to your bank account within 7 days of delivery. Full transaction history and GST-compliant invoicing built in.</p></div>
+        <div class="ssvc-card"><span class="ssvc-icon">📣</span><h3>Advertising & Promotions</h3><p>Boost your products in search results, run flash sale campaigns, create discount coupons, and list in sponsored categories.</p></div>
+        <div class="ssvc-card"><span class="ssvc-icon">🎓</span><h3>Seller Training & Resources</h3><p>Free onboarding webinars, product photography guides, pricing strategy tips, and a dedicated seller success manager for top sellers.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PLATFORM FEATURES -->
+  <section class="features">
+    <div class="con">
+      <div class="sec-header">
+        <span class="sec-tag">Platform Features</span>
+        <h2 class="sec-title">Why TechBazaar Works Better</h2>
+      </div>
+      <div class="features-grid">
+        <div class="feat-row"><span class="feat-row-icon">⚡</span><div><h4>Lightning-Fast Search</h4><p>Find any electronic product in seconds with AI-powered search that understands what you're actually looking for.</p></div></div>
+        <div class="feat-row"><span class="feat-row-icon">📱</span><div><h4>Mobile App (iOS & Android)</h4><p>Shop or manage your store from anywhere. Get order notifications, track deliveries, and handle returns on the go.</p></div></div>
+        <div class="feat-row"><span class="feat-row-icon">🔐</span><div><h4>Secure Payments & Data</h4><p>PCI-DSS compliant payment processing. Your financial data and personal information is always encrypted and protected.</p></div></div>
+        <div class="feat-row"><span class="feat-row-icon">🌐</span><div><h4>Nationwide Reach</h4><p>Sellers can reach buyers in 500+ cities across India. Buyers can order from sellers anywhere in the country.</p></div></div>
+        <div class="feat-row"><span class="feat-row-icon">🤖</span><div><h4>Smart Recommendations</h4><p>Our AI engine suggests products you'll love based on your browsing, purchase history, and what similar buyers purchased.</p></div></div>
+        <div class="feat-row"><span class="feat-row-icon">📈</span><div><h4>Transparent Seller Ratings</h4><p>Every seller gets a public performance score based on product quality, delivery speed, and customer satisfaction — building trust for everyone.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BRANDS -->
+  <section class="brands">
+    <div class="con">
+      <div class="brands-label">Trusted Brands Available on TechBazaar</div>
+      <div class="brands-row">
+        <span class="brand-item">Samsung</span>
+        <span class="brand-item">LG</span>
+        <span class="brand-item">Voltas</span>
+        <span class="brand-item">Whirlpool</span>
+        <span class="brand-item">Sony</span>
+        <span class="brand-item">Haier</span>
+        <span class="brand-item">Apple</span>
+        <span class="brand-item">Daikin</span>
+        <span class="brand-item">OnePlus</span>
+        <span class="brand-item">Panasonic</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-strip">
+    <div class="con">
+      <h2>Ready to Buy or Sell Electronics?</h2>
+      <p>Join 2 million+ buyers and 8,000+ sellers already on TechBazaar — India's most trusted electronics marketplace.</p>
+      <div class="cta-row">
+        <a href="#" class="btn-gold">Shop Electronics Now</a>
+        <a href="#" class="btn-ghost">Start Selling Today →</a>
+      </div>
+    </div>
+  </section>
+
+</div>
+</main>
+</body>
+</html>

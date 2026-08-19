@@ -1,0 +1,451 @@
+package com.app.TechBazaar.API;
+
+import javax.crypto.Mac;
+import javax.crypto.spec.SecretKeySpec;
+
+import org.apache.commons.codec.binary.Hex;
+import org.json.JSONObject;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+
+import com.razorpay.Order;
+import com.razorpay.RazorpayClient;
+import com.razorpay.RazorpayException;
+
+import jakarta.annotation.PostConstruct;
+
+@Service
+public class RazorpayService {
+
+    private RazorpayClient razorpayClient;
+
+    @Value("${razorpay.key}")
+    private String razorpayKey;
+
+    @Value("${razorpay.secret}")
+    private String razorpaySecret;
+
+    @PostConstruct
+    public void init() throws RazorpayException {
+        this.razorpayClient = new RazorpayClient(razorpayKey, razorpaySecret);
+    }
+
+    public Order createRazorpayOrder(double amount, String receiptId)
+            throws RazorpayException {
+
+        int amountInPaisa = (int) Math.round(amount * 100);
+
+        if (amountInPaisa < 100) {
+            throw new RuntimeException("Amount must be at least ₹1");
+        }
+
+        JSONObject orderRequest = new JSONObject();
+        orderRequest.put("amount", amountInPaisa);
+        orderRequest.put("currency", "INR");
+        orderRequest.put("receipt", receiptId);
+
+        return razorpayClient.orders.create(orderRequest);
+    }
+
+    
+    public String generateSignature(String orderId, String paymentId) {
+
+        String data = orderId + "|" + paymentId;
+
+        try {
+            Mac sha256_HMAC = Mac.getInstance("HmacSHA256");
+            SecretKeySpec secret_key =
+                    new SecretKeySpec(razorpaySecret.getBytes(), "HmacSHA256");
+            sha256_HMAC.init(secret_key);
+
+            byte[] hash = sha256_HMAC.doFinal(data.getBytes());
+            return new String(Hex.encodeHex(hash));
+
+        } catch (Exception e) {
+            throw new RuntimeException("Signature generation failed");
+        }
+    }
+    
+
+    public String getKey() {
+        return razorpayKey;
+    }
+}
+
+==============================================================================
+
+	@PostMapping("/place-order")
+	@ResponseBody
+	public ResponseEntity<?> placeOrder(@RequestParam String paymentMethod,
+			@RequestParam(required = false) Long productId, @RequestParam(required = false) Integer quantity) {
+
+		Users user = (Users) session.getAttribute("loggedInUser");
+		System.err.println("productId : "+productId+"\nquantity = "+quantity);
+		return ResponseEntity.ok(orderService.checkout(user, paymentMethod, productId, quantity));
+	}
+	
+	@PostMapping("/verify-payment")
+	public ResponseEntity<String> verifyPayment(@RequestBody Map<String, String> payload) {
+
+	    orderService.verifyRazorpayPayment(
+	            payload.get("razorpay_order_id"),
+	            payload.get("razorpay_payment_id"),
+	            payload.get("razorpay_signature")
+	    );
+
+	    return ResponseEntity.ok("Payment Verified");
+	}
+
+
+================================================================
+package com.app.TechBazaar.Service;
+
+import java.time.LocalDateTime;
+import java.time.Year;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import com.app.TechBazaar.API.RazorpayService;
+import com.app.TechBazaar.Model.CartItem;
+import com.app.TechBazaar.Model.Orders;
+import com.app.TechBazaar.Model.Products;
+import com.app.TechBazaar.Model.SavedAddress;
+import com.app.TechBazaar.Model.Users;
+import com.app.TechBazaar.Repository.CartItemRepository;
+import com.app.TechBazaar.Repository.OrderRepository;
+import com.app.TechBazaar.Repository.ProductRepository;
+import com.app.TechBazaar.Repository.SavedAddressRepository;
+import com.razorpay.Order;
+
+import jakarta.transaction.Transactional;
+
+@Service
+public class OrderService {
+
+    @Autowired
+    private ProductRepository productRepo;
+
+    @Autowired
+    private CartItemRepository cartRepo;
+
+    @Autowired
+    private OrderRepository orderRepo;
+
+    @Autowired
+    private SavedAddressRepository savedAddressRepo;
+    
+    @Autowired
+    private RazorpayService razorpayService;
+
+    // ==============================
+    // MAIN CHECKOUT METHOD
+    // ==============================
+    @Transactional
+    public Map<String, Object> checkout(Users buyer,
+                                        String paymentMethod,
+                                        Long productId,
+                                        Integer quantity) {
+
+        Map<String, Object> response = new HashMap<>();
+
+        SavedAddress address = savedAddressRepo.findByUserAndActive(buyer, true);
+        if (address == null)
+            throw new RuntimeException("No active delivery address found");
+
+        List<CartItem> items;
+
+        // ================= BUY NOW =================
+        if (productId != null && quantity != null) {
+
+            Products product = productRepo.findById(productId)
+                    .orElseThrow(() -> new RuntimeException("Product not found"));
+
+            if (product.getQuantityAvailable() < quantity)
+                throw new RuntimeException("Insufficient stock");
+
+            CartItem temp = new CartItem();
+            temp.setProduct(product);
+            temp.setQuantity(quantity);
+            temp.setUser(buyer);
+
+            items = List.of(temp);
+        }
+
+        // ================= CART =================
+        else {
+
+            items = cartRepo.findAllByUser(buyer);
+            if (items.isEmpty())
+                throw new RuntimeException("Cart is empty");
+        }
+
+        Orders firstOnlineOrder = null;
+
+        for (CartItem cart : items) {
+
+            Products product = cart.getProduct();
+
+            if (product.getQuantityAvailable() < cart.getQuantity())
+                throw new RuntimeException("Stock not available");
+
+            if (paymentMethod.equalsIgnoreCase("COD") && !product.isCodAvailable())
+                throw new RuntimeException("COD not available for this product");
+
+            Orders order = new Orders();
+
+            order.setOrderNumber(generateOrderNumber());
+            order.setUser(buyer);
+            order.setSeller(product.getSeller());
+            order.setProduct(product);
+
+            // Product Snapshot
+            order.setProductName(product.getProductName());
+            order.setProductImage(product.getProductImages().isEmpty() ? null :
+                    product.getProductImages().get(0));
+
+            order.setQuantity(cart.getQuantity());
+            order.setPrice(product.getFinalPrice());
+
+            double subtotal = product.getFinalPrice() * cart.getQuantity();
+            double shipping = product.getShippingCharge();
+            double finalAmount = subtotal + shipping;
+
+            order.setSubtotal(subtotal);
+            order.setShippingCharge(shipping);
+            order.setDiscountAmount(0);
+            order.setFinalAmount(finalAmount);
+
+            // Address Snapshot
+            order.setFullName(address.getName());
+            order.setPhone(address.getContactNo());
+            order.setAddress(address.getAddress());
+            order.setCity(address.getCityDistrict());
+            order.setState(address.getState());
+            order.setPincode(address.getPincode());
+
+            order.setOrderStatus(Orders.OrderStatus.PLACED);
+            order.setPaymentMethod(Orders.PaymentMethod.valueOf(paymentMethod.toUpperCase()));
+            order.setPaymentStatus(Orders.PaymentStatus.PENDING);
+            order.setOrderedAt(LocalDateTime.now());
+
+            orderRepo.save(order);
+
+            if (paymentMethod.equalsIgnoreCase("ONLINE") && firstOnlineOrder == null)
+                firstOnlineOrder = order;
+
+            // Reduce Stock
+            product.setQuantityAvailable(
+                    product.getQuantityAvailable() - cart.getQuantity());
+            productRepo.save(product);
+        }
+
+        // Clear cart
+        if (productId == null)
+            cartRepo.deleteAllByUser(buyer);
+
+        // ================= RESPONSE =================
+
+        // COD
+        if (paymentMethod.equalsIgnoreCase("COD")) {
+            response.put("status", "COD_SUCCESS");
+            return response;
+        }
+
+        // ONLINE
+        try {
+
+            Order razorpayOrder = razorpayService.createRazorpayOrder(
+                    firstOnlineOrder.getFinalAmount(),
+                    firstOnlineOrder.getOrderNumber()
+            );
+
+            String razorpayOrderId = razorpayOrder.get("id");
+
+            firstOnlineOrder.setRazorpayOrderId(razorpayOrderId);
+            orderRepo.save(firstOnlineOrder);
+
+            response.put("status", "ONLINE");
+            response.put("key", razorpayService.getKey());
+            response.put("amount", firstOnlineOrder.getFinalAmount() * 100);
+            response.put("razorpayOrderId", razorpayOrderId);
+
+            return response;
+
+        } catch (Exception e) {
+            throw new RuntimeException("Payment initialization failed");
+        }
+    }
+    
+// ==============================
+    // ORDER NUMBER GENERATOR
+    // TB-2026-00001
+    // ==============================
+    private String generateOrderNumber() {
+
+        int year = Year.now().getValue();
+        Long count = orderRepo.countByYear(year);
+
+        return "TB-" + year + "-" + String.format("%05d", count + 1);
+    }
+    
+    @Transactional
+    public void verifyRazorpayPayment(String razorpayOrderId,String paymentId,String signature) {
+
+        Orders order = orderRepo.findByRazorpayOrderId(razorpayOrderId)
+                .orElseThrow(() -> new RuntimeException("Order not found"));
+
+        if (order.getPaymentStatus() == Orders.PaymentStatus.SUCCESS)
+            throw new RuntimeException("Already paid");
+
+        try {
+
+            String generatedSignature =
+                    razorpayService.generateSignature(razorpayOrderId, paymentId);
+
+            if (!generatedSignature.equals(signature))
+                throw new RuntimeException("Invalid payment signature");
+
+            order.setPaymentStatus(Orders.PaymentStatus.SUCCESS);
+            order.setTransactionId(paymentId);
+            order.setPaymentSignature(signature);
+            order.setPaymentTime(LocalDateTime.now());
+            order.setOrderStatus(Orders.OrderStatus.CONFIRMED);
+
+            orderRepo.save(order);
+
+        } catch (Exception e) {
+            order.setPaymentStatus(Orders.PaymentStatus.FAILED);
+            orderRepo.save(order);
+            throw new RuntimeException("Payment verification failed");
+        }
+    }
+
+}
+
+=========================================================
+function updateBuyNowQty(change){
+
+    let qtyElement = document.getElementById("buyNowQty");
+    let hiddenQty = document.getElementById("hiddenQty");
+
+    let qty = parseInt(qtyElement.innerText);
+    qty += change;
+
+    if(qty < 1) qty = 1;
+    if(qty > 10) qty = 10;
+
+    qtyElement.innerText = qty;
+    hiddenQty.value = qty;
+
+    // ✅ IMPORTANT: Update URL so refresh keeps qty
+    const url = new URL(window.location.href);
+    url.searchParams.set("qty", qty);
+    window.history.replaceState({}, '', url);
+
+    updatePriceUI(qty); // update right card
+}
+
+
+-----------------------------------
+function updatePriceUI(qty){
+
+    let mrp = parseFloat(document.getElementById("mrpPrice").value);
+    let finalPerUnit = parseFloat(document.getElementById("finalPricePerUnit").value);
+
+    let totalMrp = mrp * qty;
+    let finalTotal = finalPerUnit * qty;
+    let discount = totalMrp - finalTotal;
+
+    document.getElementById("buyNowItemTotal").innerText = finalTotal.toFixed(2);
+    document.getElementById("totalMrp").innerText = totalMrp.toFixed(2);
+    document.getElementById("discountAmount").innerText = discount.toFixed(2);
+    document.getElementById("finalAmount").innerText = finalTotal.toFixed(2);
+}
+
+
+
+
+
+
+
+=============================================
+//Remove reduce product quantity from checkout method
+ 
+// 🔥 REDUCE STOCK HERE ---> Inside Successfull - payment verification
+	if (product.getQuantityAvailable() < order.getQuantity()) {
+	    throw new RuntimeException("Stock no longer available");
+	}
+
+    Products product = order.getProduct();
+    product.setQuantityAvailable(
+        product.getQuantityAvailable() - order.getQuantity()
+    );
+    productRepo.save(product);
+
+==============================================
+Clear cart after successfull payment from cart logic 
+and for COD clear the cart immediatlly after order success
+-----------------------------------------------
+1. put a variable ----> orderSource ---> BUY_NOW, CART
+2. if from cart then delete all from cartItem in verifyPayment
+3. Manage stock in verifyPayment after successful payment for cart
+4. Manage stock in checkout only for buyNow
+-----------------------------------------------
+
+=======================================================================\
+1. View Order History ---- User
+2. View Specific Order --- User
+3. 
+
+=======================================================================\
+1. Complete All Pages(Home, About, Contact, Orders, Products, ViewProduct)
+2. Complete My Orders Page
+3. Apply String Formatting with Abbreviate --- for Manage Orders(Seller)
+4. My Order Page ----> Card ----> Anchore Tag ---> Order Tracking
+5. Complete Change Password ---> Admin, Seller, User
+6. Edit User ----> By User ----- Edit Profile
+
+
+=============================================================
+1. Send Email on Confirm Order
+2. Send Email on Successful Delivery
+3. Send Email on Cancel Order
+4. Send Email after Accept Return Request
+
+------------------------------------------------
+1. Create a Feedback(Review) Model
+2. Create Repository
+3. Create DTO
+4. Create Service
+5. on ViewOrder History Page ---> Click Write Review ----> Open a form for write review -->
+		then save the review into Feedback Model from customer
+
+6. Show All the review to Admin
+7. Model --->
+		1. id
+		2. User Details
+		3. Seller
+		4. Product
+		5. Rating (0-5)
+		6. Message
+		7. Upload 1 image of product
+		8. submittedAt(Date & Time)
+		9. boolean active
+
+====================================================
+1. Registration Template Mail ---> User and Seller
+2. Order Confirmation after seller confirm order --- template mail
+3. Order Cancellation (User/Seller) -- template mail
+4. Order Successful Congratulations message ---> Template mail
+5. Order Return message ---> Template Email
+6. Edit Address
+
+
+
+
+
+

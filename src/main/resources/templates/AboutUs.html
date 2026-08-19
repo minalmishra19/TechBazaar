@@ -1,0 +1,247 @@
+<html th:replace="~{base::layout(~{::main})}">
+<body>
+<main>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap');
+  :root { --navy:#0a1628;--navy-mid:#0f2347;--navy-light:#1a3a6b;--gold:#c9a84c;--gold-light:#e8c97a;--white:#fff;--muted:#8ba3c7; }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  .tb{font-family:'DM Sans',sans-serif;background:var(--navy);color:var(--white);overflow-x:hidden;}
+  .con{max-width:1200px;margin:0 auto;padding:0 40px;}
+  /* HERO */
+  .hero{min-height:90vh;background:linear-gradient(135deg,#020b1a 0%,#0a1628 40%,#0d2050 100%);display:flex;align-items:center;position:relative;overflow:hidden;padding:120px 0 80px;}
+  .hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 70% 50%,rgba(201,168,76,.08) 0%,transparent 70%);}
+  .fi{position:absolute;opacity:.06;animation:flt 8s ease-in-out infinite;}
+  .fi:nth-child(1){top:10%;left:5%;font-size:60px;}
+  .fi:nth-child(2){top:20%;right:8%;font-size:80px;animation-delay:1s;}
+  .fi:nth-child(3){bottom:20%;left:10%;font-size:50px;animation-delay:2s;}
+  .fi:nth-child(4){bottom:35%;right:15%;font-size:55px;animation-delay:1.5s;}
+  @keyframes flt{0%,100%{transform:translateY(0);}50%{transform:translateY(-18px);}}
+  .hero-grid{display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:center;position:relative;z-index:2;}
+  .eyebrow{display:inline-flex;align-items:center;gap:10px;background:rgba(201,168,76,.1);border:1px solid rgba(201,168,76,.3);padding:8px 20px;border-radius:50px;font-size:12px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:24px;}
+  .hero h1{font-family:'Playfair Display',serif;font-size:clamp(40px,5.5vw,70px);font-weight:900;line-height:1.08;margin-bottom:22px;}
+  .hero h1 em{font-style:italic;color:var(--gold);}
+  .hero p{font-size:17px;line-height:1.8;color:var(--muted);margin-bottom:36px;max-width:470px;}
+  .btn-gold{background:linear-gradient(135deg,var(--gold),var(--gold-light));color:var(--navy);padding:15px 32px;border-radius:6px;font-weight:700;font-size:15px;text-decoration:none;display:inline-block;transition:all .3s;}
+  .btn-gold:hover{transform:translateY(-2px);box-shadow:0 12px 40px rgba(201,168,76,.35);}
+  .btn-ghost{border:1px solid rgba(255,255,255,.18);color:var(--white);padding:15px 32px;border-radius:6px;font-size:15px;text-decoration:none;display:inline-block;transition:all .3s;margin-left:12px;}
+  .btn-ghost:hover{border-color:rgba(255,255,255,.45);}
+  /* STAT CARD */
+  .stat-card{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:20px;padding:36px;position:relative;}
+  .stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);border-radius:20px 20px 0 0;}
+  .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:24px;}
+  .stat-item{text-align:center;}
+  .stat-num{font-family:'Playfair Display',serif;font-size:40px;font-weight:900;color:var(--gold);display:block;line-height:1;}
+  .stat-lbl{font-size:13px;color:var(--muted);margin-top:4px;}
+  .stat-divider{border:none;border-top:1px solid rgba(255,255,255,.07);margin:18px 0;}
+  .stat-note{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--muted);}
+  .stat-note strong{color:var(--white);}
+  /* SECTIONS */
+  .sec-tag{font-size:12px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:var(--gold);display:block;margin-bottom:12px;}
+  .sec-title{font-family:'Playfair Display',serif;font-size:clamp(30px,4vw,48px);font-weight:700;line-height:1.2;margin-bottom:18px;}
+  .sec-header{text-align:center;margin-bottom:60px;}
+  /* STORY */
+  .story{padding:100px 0;background:linear-gradient(180deg,var(--navy) 0%,var(--navy-mid) 100%);}
+  .story-grid{display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:center;}
+  .story-body{font-size:16px;line-height:1.9;color:var(--muted);}
+  .story-body p+p{margin-top:14px;}
+  .story-body strong{color:var(--white);}
+  .timeline{position:relative;padding-left:26px;}
+  .timeline::before{content:'';position:absolute;left:0;top:0;bottom:0;width:2px;background:linear-gradient(180deg,var(--gold),transparent);}
+  .tl{margin-bottom:32px;position:relative;}
+  .tl::before{content:'';position:absolute;left:-32px;top:4px;width:11px;height:11px;border-radius:50%;background:var(--gold);box-shadow:0 0 10px rgba(201,168,76,.5);}
+  .tl-yr{font-size:12px;font-weight:700;color:var(--gold);margin-bottom:3px;letter-spacing:1px;}
+  .tl-title{font-size:16px;font-weight:600;color:var(--white);}
+  .tl-sub{font-size:13px;color:var(--muted);margin-top:3px;}
+  /* HOW IT WORKS */
+  .how{padding:100px 0;background:#050f22;}
+  .how-grid{display:grid;grid-template-columns:1fr 1fr;gap:50px;}
+  .how-side h3{font-family:'Playfair Display',serif;font-size:26px;font-weight:700;margin-bottom:8px;}
+  .how-sub{font-size:14px;color:var(--muted);margin-bottom:28px;}
+  .how-steps{display:flex;flex-direction:column;gap:16px;}
+  .how-step{display:flex;gap:18px;align-items:flex-start;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:18px;transition:all .3s;}
+  .how-step:hover{border-color:rgba(201,168,76,.25);}
+  .step-n{width:38px;height:38px;border-radius:50%;flex-shrink:0;background:rgba(201,168,76,.1);border:1px solid rgba(201,168,76,.3);color:var(--gold);font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;}
+  .step-t{font-size:15px;font-weight:600;margin-bottom:3px;}
+  .step-d{font-size:13px;color:var(--muted);line-height:1.6;}
+  /* CATEGORIES */
+  .cats{padding:90px 0;background:var(--navy-mid);}
+  .cats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;}
+  .cat-card{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:28px 18px;text-align:center;transition:all .3s;}
+  .cat-card:hover{border-color:rgba(201,168,76,.3);transform:translateY(-4px);}
+  .cat-icon{font-size:42px;margin-bottom:14px;display:block;}
+  .cat-name{font-size:15px;font-weight:600;margin-bottom:4px;}
+  .cat-count{font-size:12px;color:var(--muted);}
+  /* VALUES */
+  .vals{padding:90px 0;background:var(--navy);}
+  .vals-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;}
+  .val-card{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:32px 26px;transition:all .3s;}
+  .val-card:hover{border-color:rgba(201,168,76,.25);transform:translateY(-3px);}
+  .val-icon{width:52px;height:52px;background:rgba(201,168,76,.08);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:26px;margin-bottom:18px;}
+  .val-card h3{font-size:17px;font-weight:600;margin-bottom:8px;}
+  .val-card p{font-size:14px;color:var(--muted);line-height:1.7;}
+  /* JOIN */
+  .join{padding:80px 0;background:linear-gradient(135deg,var(--navy-light),var(--navy-mid));}
+  .join-grid{display:grid;grid-template-columns:1fr 1fr;gap:30px;}
+  .join-card{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);border-radius:20px;padding:40px;text-align:center;transition:all .3s;}
+  .join-card:hover{border-color:rgba(201,168,76,.3);}
+  .join-icon{font-size:52px;margin-bottom:18px;display:block;}
+  .join-card h3{font-family:'Playfair Display',serif;font-size:24px;font-weight:700;margin-bottom:10px;}
+  .join-card p{font-size:14px;color:var(--muted);line-height:1.7;margin-bottom:22px;}
+  @media(max-width:900px){.hero-grid,.story-grid,.how-grid,.join-grid{grid-template-columns:1fr;gap:40px;}.stat-card{display:none;}.cats-grid{grid-template-columns:repeat(2,1fr);}.vals-grid{grid-template-columns:1fr 1fr;}}
+  @media(max-width:600px){.con{padding:0 18px;}.cats-grid{grid-template-columns:1fr 1fr;}.vals-grid{grid-template-columns:1fr;}}
+</style>
+
+<div class="tb row">
+  <!-- FLOATING ICONS -->
+  <div class="hero" style="position:relative;">
+    <span class="fi">📺</span><span class="fi">❄️</span><span class="fi">📱</span><span class="fi">🧊</span>
+    <div class="con" style="position:relative;z-index:2;width:100%;">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">🇮🇳 India's Electronics Marketplace</div>
+          <h1>Where India Shops for <em>Electronics</em> — Smarter</h1>
+          <p>TechBazaar is India's most trusted multi-vendor electronics marketplace. Connecting 8,000+ verified sellers with 2 million+ buyers for ACs, TVs, Fridges, Mobiles, Coolers, Fans & more.</p>
+          <div class="text-center">
+          	<a href="#" class="btn-gold mt-2">Shop Electronics</a>
+          <a href="#" class="btn-ghost mt-2">Sell on TechBazaar →</a>
+          </div>
+        </div>
+        <div>
+          <div class="stat-card">
+            <div class="stat-grid">
+              <div class="stat-item"><span class="stat-num">50K+</span><div class="stat-lbl">Products Listed</div></div>
+              <div class="stat-item"><span class="stat-num">8K+</span><div class="stat-lbl">Verified Sellers</div></div>
+              <div class="stat-item"><span class="stat-num">2M+</span><div class="stat-lbl">Happy Customers</div></div>
+              <div class="stat-item"><span class="stat-num">500+</span><div class="stat-lbl">Cities Served</div></div>
+            </div>
+            <hr class="stat-divider">
+            <div class="stat-note"><span style="font-size:26px">🇮🇳</span><div><strong>Delivering Across India</strong><br>Same-day delivery in 50+ metro cities</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STORY -->
+  <section class="story">
+    <div class="con">
+      <div class="story-grid">
+        <div>
+          <span class="sec-tag">Our Story</span>
+          <h2 class="sec-title">Born to Make Electronics Shopping <em style="font-style:italic;color:var(--gold)">Simpler</em></h2>
+          <div class="story-body">
+            <p>TechBazaar was founded in 2019 with a single mission: <strong>make electronics shopping in India honest, affordable, and simple.</strong> We saw buyers confused by fake listings, inflated prices, and unreliable sellers.</p>
+            <p>We built a <strong>trusted multi-vendor marketplace</strong> where only GSTIN-verified sellers can list products. Buyers get real prices, real reviews, and real protection — on everything from ACs and Refrigerators to Mobiles and Smart TVs.</p>
+            <p>Today, TechBazaar serves <strong>over 2 million customers</strong> and 8,000+ sellers pan-India — and we're just getting started.</p>
+          </div>
+        </div>
+        <div class="timeline">
+          <div class="tl"><div class="tl-yr">2019</div><div class="tl-title">TechBazaar Launched</div><div class="tl-sub">200 sellers, 5,000 products, 10 cities</div></div>
+          <div class="tl"><div class="tl-yr">2020</div><div class="tl-title">1 Lakh Orders Milestone</div><div class="tl-sub">Expanded to 50+ cities, launched COD</div></div>
+          <div class="tl"><div class="tl-yr">2021</div><div class="tl-title">₹80 Crore Series A Funding</div><div class="tl-sub">Launched mobile app — 1M+ downloads</div></div>
+          <div class="tl"><div class="tl-yr">2022</div><div class="tl-title">EMI & Brand Partnerships</div><div class="tl-sub">No-cost EMI launched; tied up with Samsung, LG, Voltas</div></div>
+          <div class="tl"><div class="tl-yr">2023</div><div class="tl-title">8,000+ Verified Sellers</div><div class="tl-sub">Seller Protection & Buyer Guarantee programs live</div></div>
+          <div class="tl"><div class="tl-yr">2024</div><div class="tl-title">2 Million+ Happy Customers</div><div class="tl-sub">Ranked #1 in customer satisfaction for electronics</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="how">
+    <div class="con">
+      <div class="sec-header">
+        <span class="sec-tag">How It Works</span>
+        <h2 class="sec-title">Built for Buyers & Sellers Both</h2>
+        <p style="color:var(--muted);font-size:16px;max-width:480px;margin:10px auto 0;">A two-sided platform that makes electronics commerce easy for everyone.</p>
+      </div>
+      <div class="how-grid">
+        <div class="how-side">
+          <h3>🛒 For Buyers</h3>
+          <p class="how-sub">Shop the best electronics at guaranteed lowest prices</p>
+          <div class="how-steps">
+            <div class="how-step"><div class="step-n">1</div><div><div class="step-t">Browse & Compare</div><div class="step-d">Search 50,000+ products — ACs, TVs, Fridges, Mobiles and more. Compare prices from multiple sellers instantly.</div></div></div>
+            <div class="how-step"><div class="step-n">2</div><div><div class="step-t">Buy with Confidence</div><div class="step-d">Secure checkout with UPI, cards, EMI & COD. Every order covered by our Buyer Guarantee.</div></div></div>
+            <div class="how-step"><div class="step-n">3</div><div><div class="step-t">Fast Delivery</div><div class="step-d">Same-day & next-day delivery in 50+ cities. Live tracking from warehouse to your doorstep.</div></div></div>
+            <div class="how-step"><div class="step-n">4</div><div><div class="step-t">Easy 7-Day Returns</div><div class="step-d">Not satisfied? We pick it up free of charge and refund you within 24–48 hours.</div></div></div>
+          </div>
+        </div>
+        <div class="how-side">
+          <h3>🏪 For Sellers</h3>
+          <p class="how-sub">Reach millions of buyers — free to join, pay only when you sell</p>
+          <div class="how-steps">
+            <div class="how-step"><div class="step-n">1</div><div><div class="step-t">Register Free in Minutes</div><div class="step-d">Submit your GSTIN and business details. Our team verifies and activates your account in 24–48 hours.</div></div></div>
+            <div class="how-step"><div class="step-n">2</div><div><div class="step-t">List Your Products</div><div class="step-d">Upload inventory using our seller dashboard or bulk CSV. Set your own prices and stock levels.</div></div></div>
+            <div class="how-step"><div class="step-n">3</div><div><div class="step-t">Get Orders & Ship</div><div class="step-d">Receive instant order alerts. Use our logistics partners or your own courier — your choice.</div></div></div>
+            <div class="how-step"><div class="step-n">4</div><div><div class="step-t">Get Paid in 7 Days</div><div class="step-d">Payments settled directly to your bank within 7 days of delivery. Zero hidden deductions.</div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CATEGORIES -->
+  <section class="cats">
+    <div class="con">
+      <div class="sec-header">
+        <span class="sec-tag">Product Categories</span>
+        <h2 class="sec-title">Everything Electronics, All in One Place</h2>
+      </div>
+      <div class="cats-grid">
+        <div class="cat-card"><span class="cat-icon">❄️</span><div class="cat-name">Air Conditioners</div><div class="cat-count">3,200+ Products</div></div>
+        <div class="cat-card"><span class="cat-icon">🧊</span><div class="cat-name">Refrigerators</div><div class="cat-count">2,800+ Products</div></div>
+        <div class="cat-card"><span class="cat-icon">📺</span><div class="cat-name">Televisions</div><div class="cat-count">4,100+ Products</div></div>
+        <div class="cat-card"><span class="cat-icon">📱</span><div class="cat-name">Mobile Phones</div><div class="cat-count">6,500+ Products</div></div>
+        <div class="cat-card"><span class="cat-icon">🌀</span><div class="cat-name">Air Coolers</div><div class="cat-count">1,400+ Products</div></div>
+        <div class="cat-card"><span class="cat-icon">💨</span><div class="cat-name">Fans</div><div class="cat-count">1,900+ Products</div></div>
+        <div class="cat-card"><span class="cat-icon">🫧</span><div class="cat-name">Washing Machines</div><div class="cat-count">1,700+ Products</div></div>
+        <div class="cat-card"><span class="cat-icon">💻</span><div class="cat-name">Laptops & Tablets</div><div class="cat-count">3,800+ Products</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VALUES -->
+  <section class="vals">
+    <div class="con">
+      <div class="sec-header">
+        <span class="sec-tag">Why TechBazaar</span>
+        <h2 class="sec-title">Our Promise to Every Customer</h2>
+      </div>
+      <div class="vals-grid">
+        <div class="val-card"><div class="val-icon">✅</div><h3>100% Verified Sellers</h3><p>Every seller is GSTIN-verified and background-checked before listing products. No fakes, no fly-by-night operators.</p></div>
+        <div class="val-card"><div class="val-icon">💰</div><h3>Best Price Guarantee</h3><p>Multiple sellers compete for your business. Found it cheaper elsewhere? We'll match the price — no questions asked.</p></div>
+        <div class="val-card"><div class="val-icon">🛡️</div><h3>Buyer Protection</h3><p>Every purchase is covered by TechBazaar's Buyer Guarantee. Product not as described? We refund you — period.</p></div>
+        <div class="val-card"><div class="val-icon">🚚</div><h3>Pan-India Delivery</h3><p>We deliver to 500+ cities with same-day options in major metros. Track your order live every step of the way.</p></div>
+        <div class="val-card"><div class="val-icon">🔄</div><h3>Hassle-Free Returns</h3><p>7-day returns on most electronics. Free pickup from your home. Instant refunds to your original payment method.</p></div>
+        <div class="val-card"><div class="val-icon">🎧</div><h3>24/7 Customer Support</h3><p>Chat, call, or email us anytime. Support available in Hindi, English & 8 regional languages — we're always here.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- JOIN -->
+  <section class="join">
+    <div class="con">
+      <div class="sec-header">
+        <span class="sec-tag">Join TechBazaar Today</span>
+        <h2 class="sec-title">India's Electronics Revolution Starts Here</h2>
+      </div>
+      <div class="join-grid">
+        <div class="join-card">
+          <span class="join-icon">🛍️</span>
+          <h3>Start Shopping</h3>
+          <p>Discover 50,000+ electronics products from 8,000+ verified sellers. Best prices, EMI options, same-day delivery, and easy returns — all in one place.</p>
+          <a href="#" class="btn-gold">Shop Now</a>
+        </div>
+        <div class="join-card">
+          <span class="join-icon">🏪</span>
+          <h3>Become a Seller</h3>
+          <p>List your electronics and reach 2 million+ active buyers. Free registration, no monthly fees, and dedicated seller support to grow your business.</p>
+          <a href="#" class="btn-ghost">Register as Seller →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+</main>
+</body>
+</html>

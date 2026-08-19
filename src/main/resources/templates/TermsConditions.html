@@ -1,0 +1,279 @@
+<html th:replace="~{base::layout(~{::main})}">
+<body>
+<main>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap');
+  :root{--navy:#0a1628;--navy-mid:#0f2347;--navy-light:#1a3a6b;--gold:#c9a84c;--gold-light:#e8c97a;--white:#fff;--muted:#8ba3c7;}
+  *{margin:0;padding:0;box-sizing:border-box;}
+  .tb{font-family:'DM Sans',sans-serif;background:var(--navy);color:var(--white);}
+  .con{max-width:1200px;margin:0 auto;padding:0 40px;}
+  .eyebrow{display:inline-flex;align-items:center;gap:10px;background:rgba(201,168,76,.1);border:1px solid rgba(201,168,76,.3);padding:8px 20px;border-radius:50px;font-size:12px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:24px;}
+  .btn-gold{background:linear-gradient(135deg,var(--gold),var(--gold-light));color:var(--navy);padding:13px 32px;border-radius:6px;font-weight:700;font-size:15px;text-decoration:none;display:inline-block;transition:all .3s;}
+  .btn-gold:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(201,168,76,.3);}
+  .btn-ghost{border:1px solid rgba(255,255,255,.18);color:var(--white);padding:13px 32px;border-radius:6px;font-size:15px;text-decoration:none;display:inline-block;transition:all .3s;margin-left:12px;}
+
+  /* HERO */
+  .tc-hero{padding:110px 0 70px;background:linear-gradient(160deg,#020b1a,#0a1628,#0c1c40);text-align:center;position:relative;overflow:hidden;}
+  .tc-hero::after{content:'📋';position:absolute;font-size:380px;opacity:.02;top:50%;left:50%;transform:translate(-50%,-50%);user-select:none;}
+  .tc-hero h1{font-family:'Playfair Display',serif;font-size:clamp(32px,5vw,60px);font-weight:900;line-height:1.1;margin-bottom:14px;position:relative;z-index:2;}
+  .tc-hero p{font-size:16px;color:var(--muted);position:relative;z-index:2;}
+  .tc-meta{display:flex;justify-content:center;gap:28px;margin-top:28px;font-size:13px;color:var(--muted);flex-wrap:wrap;position:relative;z-index:2;}
+
+  /* LAYOUT */
+  .tc-body{padding:70px 0 90px;}
+  .tc-layout{display:grid;grid-template-columns:250px 1fr;gap:56px;align-items:start;}
+
+  /* SIDEBAR */
+  .tc-sidebar{position:sticky;top:75px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:22px;overflow:hidden;}
+  .tc-sidebar::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);}
+  .sb-title{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,.07);}
+  .sb-link{display:block;padding:9px 11px;border-radius:7px;font-size:13px;color:var(--muted);text-decoration:none;transition:all .2s;margin-bottom:2px;line-height:1.4;}
+  .sb-link:hover{background:rgba(201,168,76,.08);color:var(--gold);}
+
+  /* CONTENT */
+  .tc-content{max-width:720px;}
+  .warning-box{background:rgba(255,180,50,.06);border:1px solid rgba(255,180,50,.2);border-radius:12px;padding:18px 22px;margin-bottom:36px;display:flex;gap:14px;align-items:flex-start;}
+  .warning-box p{font-size:14px;color:#e8c97a;line-height:1.7;}
+  .tc-sec{margin-bottom:48px;scroll-margin-top:28px;}
+  .tc-num{display:inline-block;font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:10px;}
+  .tc-sec h2{font-family:'Playfair Display',serif;font-size:26px;font-weight:700;margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid rgba(255,255,255,.06);}
+  .tc-sec h3{font-size:16px;font-weight:600;color:var(--white);margin:20px 0 8px;}
+  .tc-sec p{font-size:15px;color:var(--muted);line-height:1.9;margin-bottom:14px;}
+  .tc-sec ul{list-style:none;padding:0;margin-bottom:14px;}
+  .tc-sec ul li{font-size:15px;color:var(--muted);padding:7px 0 7px 22px;position:relative;border-bottom:1px solid rgba(255,255,255,.04);line-height:1.7;}
+  .tc-sec ul li::before{content:'→';position:absolute;left:0;color:var(--gold);}
+  .highlight{background:rgba(255,255,255,.04);border-left:3px solid var(--gold);border-radius:0 8px 8px 0;padding:18px 22px;margin:18px 0;font-size:15px;color:var(--white);line-height:1.7;}
+
+  /* ACCEPT BAR */
+  .accept-bar{padding:56px 0;background:rgba(201,168,76,.04);border-top:1px solid rgba(201,168,76,.1);text-align:center;}
+  .accept-bar h3{font-family:'Playfair Display',serif;font-size:26px;font-weight:700;margin-bottom:10px;}
+  .accept-bar p{font-size:16px;color:var(--muted);margin-bottom:26px;}
+
+  @media(max-width:900px){.tc-layout{grid-template-columns:1fr;}.tc-sidebar{position:static;}}
+  @media(max-width:600px){.con{padding:0 18px;}.tc-meta{flex-direction:column;align-items:center;gap:8px;}}
+</style>
+
+<div class="tb row">
+
+  <!-- HERO -->
+  <section class="tc-hero">
+    <div class="con">
+      <div class="eyebrow">Legal</div>
+      <h1>Terms & Conditions</h1>
+      <p>Please read these terms carefully before using TechBazaar's electronics marketplace</p>
+      <div class="tc-meta">
+        <span>📅 Effective: January 1, 2025</span>
+        <span>📄 Version: 3.0</span>
+        <span>⚖️ Governed by Indian Law</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- BODY -->
+  <section class="tc-body">
+    <div class="con">
+      <div class="tc-layout">
+
+        <!-- SIDEBAR -->
+        <nav class="tc-sidebar">
+          <div class="sb-title">Contents</div>
+          <a href="#acceptance" class="sb-link">1. Acceptance</a>
+          <a href="#platform" class="sb-link">2. Platform Description</a>
+          <a href="#accounts" class="sb-link">3. User Accounts</a>
+          <a href="#buyers" class="sb-link">4. Buyer Terms</a>
+          <a href="#sellers" class="sb-link">5. Seller Terms</a>
+          <a href="#products" class="sb-link">6. Product Listings</a>
+          <a href="#payments" class="sb-link">7. Payments & Fees</a>
+          <a href="#delivery" class="sb-link">8. Delivery & Returns</a>
+          <a href="#prohibited" class="sb-link">9. Prohibited Activities</a>
+          <a href="#ip" class="sb-link">10. Intellectual Property</a>
+          <a href="#liability" class="sb-link">11. Limitation of Liability</a>
+          <a href="#termination" class="sb-link">12. Termination</a>
+          <a href="#disputes" class="sb-link">13. Dispute Resolution</a>
+          <a href="#tc-contact" class="sb-link">14. Contact</a>
+        </nav>
+
+        <!-- CONTENT -->
+        <div class="tc-content">
+
+          <div class="warning-box">
+            <span style="font-size:22px;flex-shrink:0;">⚠️</span>
+            <p>By accessing TechBazaar.in, creating an account, placing an order, or registering as a seller, you agree to be bound by these Terms & Conditions. If you do not agree, please do not use our platform.</p>
+          </div>
+
+          <div class="tc-sec" id="acceptance">
+            <div class="tc-num">01</div>
+            <h2>Acceptance of Terms</h2>
+            <p>These Terms and Conditions ("Terms") constitute a legal agreement between you and TechBazaar Private Limited ("TechBazaar", "we", "us"). By using the TechBazaar platform — including our website www.techbazaar.in and mobile application — you confirm that you have read and agreed to these Terms.</p>
+            <p>We may update these Terms from time to time. Continued use of the platform after changes constitutes your acceptance of the updated Terms.</p>
+          </div>
+
+          <div class="tc-sec" id="platform">
+            <div class="tc-num">02</div>
+            <h2>Platform Description</h2>
+            <p>TechBazaar is an online multi-vendor marketplace that enables registered sellers to list and sell electronics products (including but not limited to: Air Conditioners, Refrigerators, Televisions, Mobile Phones, Air Coolers, Fans, Washing Machines, Laptops, and related accessories) to buyers across India.</p>
+            <p>TechBazaar acts as an <strong>intermediary platform</strong> facilitating transactions between buyers and sellers. The actual sale and purchase contract is between the buyer and the seller, not TechBazaar — except in cases where TechBazaar sells its own inventory.</p>
+          </div>
+
+          <div class="tc-sec" id="accounts">
+            <div class="tc-num">03</div>
+            <h2>User Accounts</h2>
+            <ul>
+              <li>You must be at least 18 years of age to create an account on TechBazaar</li>
+              <li>You agree to provide accurate, current, and complete information during registration</li>
+              <li>You are responsible for maintaining the security of your account password</li>
+              <li>Notify us immediately at support@techbazaar.in if you suspect unauthorized account access</li>
+              <li>One individual may not maintain multiple buyer or seller accounts</li>
+              <li>TechBazaar reserves the right to suspend or close accounts that violate these Terms</li>
+            </ul>
+          </div>
+
+          <div class="tc-sec" id="buyers">
+            <div class="tc-num">04</div>
+            <h2>Buyer Terms</h2>
+            <h3>Placing Orders</h3>
+            <p>When you place an order on TechBazaar, you are making an offer to purchase from the listed seller. The order is confirmed only after the seller accepts it and payment is processed successfully.</p>
+            <h3>Buyer Guarantee</h3>
+            <p>TechBazaar's Buyer Guarantee covers you if: (a) the product you receive is significantly different from the listing, (b) the product is damaged on arrival, or (c) the product is never delivered. In these cases, you are entitled to a full refund.</p>
+            <h3>Order Cancellations</h3>
+            <p>Orders may be cancelled before the seller ships the product. Once shipped, cancellations are not possible — however, you may return the product under our Return Policy after delivery.</p>
+          </div>
+
+          <div class="tc-sec" id="sellers">
+            <div class="tc-num">05</div>
+            <h2>Seller Terms</h2>
+            <h3>Seller Eligibility</h3>
+            <p>To sell on TechBazaar, you must be a registered Indian business entity with a valid GSTIN. Individuals without a business registration may not list products for sale.</p>
+            <h3>Seller Obligations</h3>
+            <ul>
+              <li>List only authentic, genuine products that match the description and images provided</li>
+              <li>Maintain accurate stock levels and update inventory promptly</li>
+              <li>Ship orders within the promised dispatch time shown on each listing</li>
+              <li>Provide correct GST invoices to buyers with every shipment</li>
+              <li>Respond to buyer queries and disputes within 48 hours</li>
+            </ul>
+            <h3>Seller Commissions</h3>
+            <p>TechBazaar charges a category-based commission on each successful transaction, ranging from 3% to 12% depending on the product category. Full commission details are available in your Seller Dashboard.</p>
+            <div class="highlight">Sellers who consistently receive poor ratings, fail to fulfil orders, or list counterfeit products will have their accounts permanently suspended with no refund of any prepaid credits.</div>
+          </div>
+
+          <div class="tc-sec" id="products">
+            <div class="tc-num">06</div>
+            <h2>Product Listings</h2>
+            <p>All product listings on TechBazaar must:</p>
+            <ul>
+              <li>Accurately represent the product with correct specifications, images, and pricing</li>
+              <li>Include valid brand information — sellers may not use unauthorized brand names</li>
+              <li>Not feature products that are banned, recalled, or prohibited under Indian law</li>
+              <li>Comply with BIS (Bureau of Indian Standards) certification requirements where applicable</li>
+              <li>Include correct star energy ratings for appliances (ACs, Refrigerators, Washing Machines)</li>
+            </ul>
+            <p>TechBazaar reserves the right to remove any listing without notice if it violates our policies or applicable law.</p>
+          </div>
+
+          <div class="tc-sec" id="payments">
+            <div class="tc-num">07</div>
+            <h2>Payments & Fees</h2>
+            <h3>Payment Methods</h3>
+            <p>TechBazaar accepts UPI, debit cards, credit cards, net banking, and Cash on Delivery (COD). All online payments are processed through PCI-DSS-compliant payment gateways.</p>
+            <h3>Seller Payouts</h3>
+            <p>Seller payments are settled within 7 business days of order delivery confirmation, after deducting applicable TechBazaar commissions and GST on commission.</p>
+            <h3>GST on Purchases</h3>
+            <p>All prices displayed on TechBazaar are inclusive of GST unless stated otherwise. GST invoices are generated automatically for every order and are available in your order history.</p>
+          </div>
+
+          <div class="tc-sec" id="delivery">
+            <div class="tc-num">08</div>
+            <h2>Delivery & Return Policy</h2>
+            <h3>Delivery</h3>
+            <p>Delivery timelines vary by seller and product. Estimated delivery dates are shown at checkout and are not guaranteed. Delays due to logistics, weather, or force majeure circumstances are beyond TechBazaar's control.</p>
+            <h3>Return Policy</h3>
+            <ul>
+              <li>Most electronics are eligible for a 7-day return from the date of delivery</li>
+              <li>Products must be returned in original packaging with all accessories and invoice</li>
+              <li>Products showing signs of physical damage caused by the buyer are not eligible for return</li>
+              <li>Return pickup is arranged free of charge from your registered delivery address</li>
+              <li>Refunds are processed within 5–7 business days of successful return pickup</li>
+            </ul>
+            <h3>Warranty</h3>
+            <p>Manufacturer warranties apply to all brand electronics sold on TechBazaar. Warranty claims must be directed to the brand's authorized service center. TechBazaar does not directly service products.</p>
+          </div>
+
+          <div class="tc-sec" id="prohibited">
+            <div class="tc-num">09</div>
+            <h2>Prohibited Activities</h2>
+            <p>The following activities are strictly prohibited on TechBazaar:</p>
+            <ul>
+              <li>Listing or selling counterfeit, duplicate, or fake electronics products</li>
+              <li>Manipulating product reviews or seller ratings using fake accounts</li>
+              <li>Circumventing TechBazaar's payment systems (e.g., directing buyers to pay outside the platform)</li>
+              <li>Using the platform for money laundering or financial fraud</li>
+              <li>Creating multiple accounts to abuse return or cashback policies</li>
+              <li>Scraping platform data or product information through automated bots</li>
+              <li>Posting misleading, defamatory, or abusive content in reviews or messages</li>
+            </ul>
+          </div>
+
+          <div class="tc-sec" id="ip">
+            <div class="tc-num">10</div>
+            <h2>Intellectual Property</h2>
+            <p>The TechBazaar name, logo, platform design, and all original content are the exclusive intellectual property of TechBazaar Private Limited. Unauthorized use, reproduction, or distribution of our intellectual property is prohibited.</p>
+            <p>Sellers retain ownership of their product photographs and descriptions. By uploading them to TechBazaar, you grant us a non-exclusive license to display them on our platform and in our marketing materials.</p>
+          </div>
+
+          <div class="tc-sec" id="liability">
+            <div class="tc-num">11</div>
+            <h2>Limitation of Liability</h2>
+            <p>TechBazaar is a marketplace intermediary. We are not responsible for the quality, authenticity, or safety of products listed by third-party sellers. However, our Buyer Guarantee provides protection in cases of fraud or misrepresentation.</p>
+            <p>To the maximum extent permitted by Indian law, TechBazaar's total liability in any claim shall not exceed the value of the transaction in question. We are not liable for indirect, incidental, or consequential damages.</p>
+          </div>
+
+          <div class="tc-sec" id="termination">
+            <div class="tc-num">12</div>
+            <h2>Termination</h2>
+            <p>You may close your buyer account at any time from Account Settings. Sellers must provide 30 days' written notice to close their seller account, during which all pending orders must be fulfilled and all open disputes resolved.</p>
+            <p>TechBazaar may immediately suspend or terminate accounts that violate these Terms, engage in fraudulent activity, or receive sustained negative feedback from buyers.</p>
+          </div>
+
+          <div class="tc-sec" id="disputes">
+            <div class="tc-num">13</div>
+            <h2>Dispute Resolution</h2>
+            <h3>Buyer-Seller Disputes</h3>
+            <p>In case of a dispute between a buyer and seller, TechBazaar's Customer Resolution Team will mediate and make a binding decision based on evidence submitted by both parties within 14 business days.</p>
+            <h3>Governing Law</h3>
+            <p>These Terms are governed by the laws of India. Any disputes not resolved through mediation shall be subject to the exclusive jurisdiction of the courts in Bangalore, Karnataka.</p>
+            <div class="highlight">Before initiating legal action, both parties agree to attempt good-faith resolution through TechBazaar's Resolution Center. Most disputes are resolved within 7 working days.</div>
+          </div>
+
+          <div class="tc-sec" id="tc-contact">
+            <div class="tc-num">14</div>
+            <h2>Contact Our Legal Team</h2>
+            <div class="highlight">
+              <strong>Grievance Officer — Legal</strong><br>
+              TechBazaar Private Limited<br>
+              Koramangala 5th Block, Bangalore — 560095<br><br>
+              📧 legal@techbazaar.in<br>
+              📞 1800-123-4568 (Toll Free)<br>
+              ⏰ Mon–Sat · 10:00 AM – 6:00 PM IST
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ACCEPT BAR -->
+  <section class="accept-bar">
+    <div class="con">
+      <h3>Questions About Our Terms?</h3>
+      <p>Our legal and support teams are happy to clarify anything before you start buying or selling.</p>
+      <a href="mailto:legal@techbazaar.in" class="btn-gold">Contact Legal Team</a>
+      <a href="#" class="btn-ghost">Download PDF</a>
+    </div>
+  </section>
+
+</div>
+</main>
+</body>
+</html>

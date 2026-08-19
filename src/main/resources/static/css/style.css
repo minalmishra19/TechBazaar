@@ -1,0 +1,254 @@
+/* Sidebar Background */
+.sidebar {
+  background: linear-gradient(180deg, #1e1e2f, #151521);
+  width: 260px;
+}
+
+/* Menu Styling */
+.sidebar-menu {
+  margin-top: 10px;
+}
+
+.sidebar-menu .nav-link {
+  color: #cfd2dc;
+  padding: 12px 20px;
+  margin: 4px 12px;
+  border-radius: 10px;
+  font-size: 15px;
+  transition: all 0.3s ease;
+}
+
+/* Hover Effect */
+.sidebar-menu .nav-link:hover {
+  background: #f59e0b;
+  color: #fff;
+  transform: translateX(4px);
+}
+
+/* Active Menu */
+.sidebar-menu .nav-link.active {
+  background: #f59e0b;
+  color: #fff;
+  font-weight: 500;
+}
+
+/* Icons */
+.sidebar-menu i {
+  font-size: 16px;
+}
+
+
+/* Header Background */
+.header {
+  background: linear-gradient(90deg, #1e1e2f, #151521);
+}
+
+/* Brand */
+.navbar-brand {
+  letter-spacing: 0.5px;
+}
+
+/* Search Box */
+.search-box .form-control {
+  background: #2a2a3d;
+  border: none;
+  color: #fff;
+}
+
+.search-box .form-control::placeholder {
+  color: #aaa;
+}
+
+.search-box .form-control:focus {
+  box-shadow: none;
+  background: #2a2a3d;
+}
+
+.btn-search-top {
+  background:#f59e0b;
+  border: none;
+  color: #fff;
+}
+
+.btn-search-top:hover {
+  background:#f59e0b;
+}
+
+/* Icons */
+.nav-icon {
+  color: #cfd2dc;
+  text-decoration: none;
+  transition: all 0.3s ease;
+}
+
+.nav-icon:hover {
+  color: #2f80ed;
+  transform: translateY(-1px);
+}
+
+/* Cart Badge */
+.cart-badge {
+  position: absolute;
+  top: -6px;
+  right: -10px;
+  font-size: 11px;
+  padding: 4px 6px;
+}
+
+
+/*Category CSS*/
+/* Categories Row */
+.category-row {
+  background: #fff;
+  padding: 10px 0;
+}
+
+/* Scroll Container */
+.category-scroll {
+  display: flex;
+  justify-content:center;
+  gap: 12px;
+  overflow-x: auto;
+  padding: 10px 15px;
+  scrollbar-width: none;
+}
+
+.category-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+/* Anchor Pills */
+.category-link {
+  white-space: nowrap;
+  padding: 8px 18px;
+  border-radius: 50px;
+  background: #2a2a3d;
+  color: #cfd2dc;
+  text-decoration: none;
+  font-size: 14px;
+  transition: all 0.3s ease;
+}
+
+/* Hover */
+.category-link:hover {
+  background: #2f80ed;
+  color: #fff;
+}
+
+/* Active */
+.category-link.active {
+  background: #2f80ed;
+  color: #fff;
+  font-weight: 500;
+}
+
+
+
+/* Login Page CSS */
+/* Page Background */
+.login-page {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #1e1e2f, #151521);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Login Card */
+.login-card {
+  background: #1f1f2e;
+  width: 100%;
+  max-width: 420px;
+  padding: 30px;
+  border-radius: 16px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+}
+
+/* Labels */
+.login-card label {
+  font-size: 14px;
+  color: #cfd2dc;
+}
+
+/* Inputs */
+.login-card .form-control {
+  background: #2a2a3d;
+  border: none;
+  color: #fff;
+}
+
+.login-card .form-control::placeholder {
+  color: #aaa;
+}
+
+.login-card .form-control:focus {
+  box-shadow: none;
+  background: #2a2a3d;
+}
+
+/* Input Icons */
+.input-group-text {
+  background: #2a2a3d;
+  border: none;
+  color: #aaa;
+}
+
+/* Login Button */
+.btn-login {
+  background: #2f80ed;
+  color: #fff;
+  border-radius: 30px;
+  padding: 10px;
+  font-weight: 500;
+  transition: all 0.3s ease;
+}
+
+.btn-login:hover {
+  background: #1c6ed5;
+}
+
+/* Links */
+.forgot-link,
+.register-link {
+  font-size: 14px;
+  color: #2f80ed;
+  text-decoration: none;
+}
+
+.forgot-link:hover,
+.register-link:hover {
+  text-decoration: underline;
+}
+
+
+/* Footer */
+.login-footer {
+  position: absolute;
+  bottom: 20px;
+  width: 100%;
+  color: #aaa;
+  font-size: 13px;
+}
+
+/* Home Link */
+.home-link {
+  color: #2f80ed;
+  text-decoration: none;
+  font-size: 14px;
+}
+
+.home-link:hover {
+  text-decoration: underline;
+}
+
+.dropdown-menu {
+  border-radius: 12px;
+}
+
+.dropdown-item {
+  font-weight: 500;
+}
+
+.dropdown-item:hover {
+  background-color: #f1f5f9;
+}

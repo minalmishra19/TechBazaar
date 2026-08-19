@@ -1,0 +1,271 @@
+<html th:replace="~{base::layout(~{::main})}">
+<body>
+<main>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap');
+  :root{--navy:#0a1628;--navy-mid:#0f2347;--navy-light:#1a3a6b;--gold:#c9a84c;--gold-light:#e8c97a;--white:#fff;--muted:#8ba3c7;}
+  .tb{font-family:'DM Sans',sans-serif;background:var(--navy);color:var(--white);}
+  .con{max-width:1200px;margin:0 auto;padding:0 40px;}
+  .eyebrow{display:inline-flex;align-items:center;gap:10px;background:rgba(201,168,76,.1);border:1px solid rgba(201,168,76,.3);padding:8px 20px;border-radius:50px;font-size:12px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:24px;}
+  .btn-gold{background:linear-gradient(135deg,var(--gold),var(--gold-light));color:var(--navy);padding:13px 32px;border-radius:6px;font-weight:700;font-size:15px;text-decoration:none;display:inline-block;transition:all .3s;}
+  .btn-gold:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(201,168,76,.3);}
+	
+  .main-search-box{
+   		margin-bottom: -16px;
+   }
+  /* HERO */
+  .pp-hero{padding:110px 0 70px;background:linear-gradient(160deg,#020b1a,#0a1628,#0c1c40);text-align:center;position:relative;overflow:hidden;}
+  .pp-hero::after{content:'🔒';position:absolute;font-size:380px;opacity:.02;top:50%;left:50%;transform:translate(-50%,-50%);user-select:none;}
+  .pp-hero h1{font-family:'Playfair Display',serif;font-size:clamp(32px,5vw,60px);font-weight:900;line-height:1.1;margin-bottom:14px;position:relative;z-index:2;}
+  .pp-hero p{font-size:16px;color:var(--muted);position:relative;z-index:2;}
+  .pp-meta{display:flex;justify-content:center;gap:28px;margin-top:28px;font-size:13px;color:var(--muted);flex-wrap:wrap;position:relative;z-index:2;}
+
+  /* LAYOUT */
+  .pp-body{padding:70px 0 90px;}
+  .pp-layout{display:grid;grid-template-columns:250px 1fr;gap:56px;align-items:start;}
+
+  /* SIDEBAR */
+  .pp-sidebar{position:sticky;top:75px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:22px;overflow:hidden;}
+
+  .pp-sidebar::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);}
+  .sb-title{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,.07);}
+  .sb-link{display:block;padding:9px 11px;border-radius:7px;font-size:13px;color:var(--muted);text-decoration:none;transition:all .2s;margin-bottom:2px;line-height:1.4;}
+  .sb-link:hover,.sb-link.active{background:rgba(201,168,76,.08);color:var(--gold);}
+
+  /* CONTENT */
+  .pp-content{max-width:720px;}
+  .sum-box{background:linear-gradient(135deg,rgba(201,168,76,.08),rgba(201,168,76,.03));border:1px solid rgba(201,168,76,.2);border-radius:14px;padding:28px;margin-bottom:44px;}
+  .sum-box h3{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;margin-bottom:10px;color:var(--gold);}
+  .sum-box p{font-size:14px;color:var(--muted);line-height:1.8;}
+  .pp-sec{margin-bottom:48px;scroll-margin-top:28px;}
+  .pp-num{display:inline-block;font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:10px;}
+  .pp-sec h2{font-family:'Playfair Display',serif;font-size:26px;font-weight:700;margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid rgba(255,255,255,.06);}
+  .pp-sec p{font-size:15px;color:var(--muted);line-height:1.9;margin-bottom:14px;}
+  .pp-sec ul{list-style:none;padding:0;margin-bottom:14px;}
+  .pp-sec ul li{font-size:15px;color:var(--muted);line-height:1.8;padding:7px 0 7px 22px;position:relative;border-bottom:1px solid rgba(255,255,255,.04);}
+  .pp-sec ul li::before{content:'→';position:absolute;left:0;color:var(--gold);font-size:13px;}
+  .highlight{background:rgba(255,255,255,.04);border-left:3px solid var(--gold);border-radius:0 8px 8px 0;padding:18px 22px;margin:18px 0;font-size:15px;color:var(--white);line-height:1.7;}
+  .data-table{width:100%;border-collapse:collapse;margin:18px 0;font-size:14px;}
+  .data-table th{background:rgba(201,168,76,.08);color:var(--gold);padding:11px 14px;text-align:left;font-weight:600;border-bottom:1px solid rgba(201,168,76,.2);}
+  .data-table td{padding:11px 14px;color:var(--muted);border-bottom:1px solid rgba(255,255,255,.05);vertical-align:top;}
+  .data-table tr:last-child td{border-bottom:none;}
+
+  /* STRIP */
+  .pp-strip{padding:56px 0;background:rgba(201,168,76,.04);border-top:1px solid rgba(201,168,76,.1);text-align:center;}
+  .pp-strip h3{font-family:'Playfair Display',serif;font-size:26px;font-weight:700;margin-bottom:10px;}
+  .pp-strip p{font-size:16px;color:var(--muted);margin-bottom:26px;}
+
+  @media(max-width:900px){.pp-layout{grid-template-columns:1fr;}.pp-sidebar{position:static;}}
+  @media(max-width:600px){.con{padding:0 18px;}.data-table{display:block;overflow-x:auto;}}
+</style>
+
+<div class="tb row">
+
+  <!-- HERO -->
+  <section class="pp-hero">
+    <div class="con">
+      <div class="eyebrow">Legal</div>
+      <h1>Privacy Policy</h1>
+      <p>How TechBazaar collects, uses, and protects your personal information on our electronics marketplace</p>
+      <div class="pp-meta">
+        <span>📅 Last Updated: January 1, 2025</span>
+        <span>📄 Version: 2.1</span>
+        <span>🇮🇳 Applicable Across India</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- BODY -->
+  <section class="pp-body">
+    <div class="con">
+      <div class="pp-layout">
+
+        <!-- SIDEBAR -->
+        <nav class="pp-sidebar">
+          <div class="sb-title">Contents</div>
+          <a href="#overview" class="sb-link active">1. Overview</a>
+          <a href="#data-collected" class="sb-link">2. Data We Collect</a>
+          <a href="#how-used" class="sb-link">3. How We Use Data</a>
+          <a href="#sharing" class="sb-link">4. Data Sharing</a>
+          <a href="#cookies" class="sb-link">5. Cookies & Tracking</a>
+          <a href="#retention" class="sb-link">6. Data Retention</a>
+          <a href="#security" class="sb-link">7. Data Security</a>
+          <a href="#rights" class="sb-link">8. Your Rights</a>
+          <a href="#sellers" class="sb-link">9. Seller Data</a>
+          <a href="#children" class="sb-link">10. Children's Privacy</a>
+          <a href="#changes" class="sb-link">11. Policy Changes</a>
+          <a href="#contact-us" class="sb-link">12. Contact Us</a>
+        </nav>
+
+        <!-- CONTENT -->
+        <div class="pp-content">
+          <div class="sum-box">
+            <h3>📋 Plain-Language Summary</h3>
+            <p>TechBazaar collects your data only to help you shop for electronics and for sellers to manage their store. We never sell your personal data to third parties. Your payment details are handled by secure payment gateways — we never store full card numbers. You can request deletion of your account and data at any time.</p>
+          </div>
+
+          <div class="pp-sec" id="overview">
+            <div class="pp-num">01</div>
+            <h2>Overview & Scope</h2>
+            <p>TechBazaar Private Limited ("TechBazaar", "we", "us") operates the TechBazaar electronics marketplace available at www.techbazaar.in and via our mobile application. This Privacy Policy explains how we handle personal data of buyers, sellers, and visitors.</p>
+            <p>By creating an account, placing an order, registering as a seller, or using any TechBazaar service, you agree to this Privacy Policy. This policy complies with the Information Technology Act, 2000 and applicable Indian data protection regulations.</p>
+            <div class="highlight">TechBazaar is committed to protecting the privacy of every buyer and seller on our platform. We collect only what's needed, use it only as described, and protect it with industry-leading security measures.</div>
+          </div>
+
+          <div class="pp-sec" id="data-collected">
+            <div class="pp-num">02</div>
+            <h2>Data We Collect</h2>
+            <p>We collect different types of information depending on whether you are a buyer or a seller.</p>
+            <table class="data-table">
+              <thead><tr><th>Data Type</th><th>Examples</th><th>Who It Applies To</th></tr></thead>
+              <tbody>
+                <tr><td>Identity Data</td><td>Name, email address, mobile number, profile photo</td><td>Buyers & Sellers</td></tr>
+                <tr><td>Address Data</td><td>Delivery addresses, billing addresses, pincode</td><td>Buyers</td></tr>
+                <tr><td>Business Data</td><td>GSTIN, business name, bank account details, trade license</td><td>Sellers</td></tr>
+                <tr><td>Transaction Data</td><td>Orders placed, products purchased, payment history, refunds</td><td>Buyers & Sellers</td></tr>
+                <tr><td>Device & Usage Data</td><td>IP address, browser type, app version, pages visited, search queries</td><td>All Users</td></tr>
+                <tr><td>Communication Data</td><td>Support chat history, product reviews, seller-buyer messages</td><td>Buyers & Sellers</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="pp-sec" id="how-used">
+            <div class="pp-num">03</div>
+            <h2>How We Use Your Data</h2>
+            <p>Your data is used strictly for running the TechBazaar marketplace and improving your experience. Specifically, we use it to:</p>
+            <ul>
+              <li>Process your orders, manage deliveries, and handle returns and refunds</li>
+              <li>Verify seller identities and approve seller listings and products</li>
+              <li>Send order confirmations, shipping updates, and delivery notifications</li>
+              <li>Power our product search, recommendations, and personalized homepage</li>
+              <li>Detect and prevent fraud, fake reviews, and counterfeit product listings</li>
+              <li>Process payments and settle seller payouts via our payment partners</li>
+              <li>Respond to customer support queries and resolve disputes</li>
+              <li>Send promotional offers, deal alerts, and seasonal campaigns (with your consent)</li>
+              <li>Comply with legal and tax obligations under Indian law</li>
+            </ul>
+          </div>
+
+          <div class="pp-sec" id="sharing">
+            <div class="pp-num">04</div>
+            <h2>Data Sharing</h2>
+            <p>We do not sell your personal data. We share it only in limited, necessary circumstances:</p>
+            <ul>
+              <li><strong>Sellers:</strong> When you place an order, we share your name, delivery address, and mobile number with the relevant seller to fulfil your order</li>
+              <li><strong>Logistics Partners:</strong> We share delivery address and contact details with courier partners (Delhivery, BlueDart, DTDC, etc.) to enable delivery</li>
+              <li><strong>Payment Gateways:</strong> Payment details are handled by Razorpay / PayU / Cashfree under their own security and privacy standards</li>
+              <li><strong>Legal Authorities:</strong> When required by Indian law, court order, or government directive</li>
+              <li><strong>Business Transfers:</strong> In the event of a merger or acquisition, data may transfer to the new entity</li>
+            </ul>
+            <div class="highlight">Your mobile number and email are never shared with sellers for marketing purposes. Sellers only receive information strictly necessary to fulfil your order.</div>
+          </div>
+
+          <div class="pp-sec" id="cookies">
+            <div class="pp-num">05</div>
+            <h2>Cookies & Tracking Technologies</h2>
+            <p>TechBazaar uses cookies, local storage, and tracking pixels to enhance your shopping experience on our website and app.</p>
+            <ul>
+              <li><strong>Essential Cookies:</strong> Required for login sessions, shopping cart, and basic site functionality</li>
+              <li><strong>Analytics:</strong> Google Analytics and Mixpanel help us understand traffic and shopping patterns to improve the platform</li>
+              <li><strong>Personalisation:</strong> We store your browse history and preferences to show relevant product recommendations</li>
+              <li><strong>Marketing:</strong> We use Meta Pixel and Google Ads tags to run targeted advertising on social media and search engines</li>
+            </ul>
+            <p>You can disable marketing cookies at any time through our Cookie Settings link in the website footer. Some features may not work if essential cookies are disabled.</p>
+          </div>
+
+          <div class="pp-sec" id="retention">
+            <div class="pp-num">06</div>
+            <h2>Data Retention</h2>
+            <p>We keep your data only as long as it's needed for the purpose it was collected:</p>
+            <ul>
+              <li>Active account data: Retained while your account is active plus 2 years after closure</li>
+              <li>Order and transaction records: 7 years (GST and tax compliance requirement)</li>
+              <li>Support communications: 2 years from case closure</li>
+              <li>Product reviews and ratings: Retained indefinitely unless you request deletion</li>
+              <li>Server and access logs: 90 days for security purposes</li>
+            </ul>
+          </div>
+
+          <div class="pp-sec" id="security">
+            <div class="pp-num">07</div>
+            <h2>Data Security</h2>
+            <p>We implement multiple layers of security to protect your data from unauthorized access, misuse, or loss:</p>
+            <ul>
+              <li>All data transmitted between your device and our servers is encrypted using TLS 1.3</li>
+              <li>Passwords are hashed and salted using bcrypt — never stored in plain text</li>
+              <li>Payment processing is PCI-DSS compliant; we never store full card numbers</li>
+              <li>Role-based access controls ensure team members only see data relevant to their function</li>
+              <li>Regular security audits and penetration testing by third-party security firms</li>
+              <li>Automated fraud detection systems monitor all transactions in real time</li>
+            </ul>
+          </div>
+
+          <div class="pp-sec" id="rights">
+            <div class="pp-num">08</div>
+            <h2>Your Rights</h2>
+            <p>As a TechBazaar user, you have the following rights over your personal data:</p>
+            <ul>
+              <li><strong>Access:</strong> Request a copy of all personal data we hold about you</li>
+              <li><strong>Correction:</strong> Update or correct inaccurate personal information from your account settings</li>
+              <li><strong>Deletion:</strong> Request deletion of your account and associated personal data</li>
+              <li><strong>Opt-Out:</strong> Unsubscribe from promotional emails and deal alerts at any time</li>
+              <li><strong>Data Portability:</strong> Request a download of your order history and account information in a readable format</li>
+            </ul>
+            <p>To exercise any of these rights, email us at <strong style="color:var(--gold)">privacy@techbazaar.in</strong> or raise a request from your Account Settings. We will respond within 30 days.</p>
+          </div>
+
+          <div class="pp-sec" id="sellers">
+            <div class="pp-num">09</div>
+            <h2>Seller-Specific Data Practices</h2>
+            <p>Sellers on TechBazaar provide additional business information as part of our verification process. This includes GSTIN, PAN, bank account details, and business address. This data is:</p>
+            <ul>
+              <li>Used exclusively for seller verification, payment settlement, and GST invoicing</li>
+              <li>Stored securely and never shared with buyers or third parties for non-operational purposes</li>
+              <li>Used to generate your public seller profile (name and rating only — no sensitive business details)</li>
+              <li>Retained for 7 years post account closure to meet statutory tax record requirements</li>
+            </ul>
+          </div>
+
+          <div class="pp-sec" id="children">
+            <div class="pp-num">10</div>
+            <h2>Children's Privacy</h2>
+            <p>TechBazaar is not intended for use by persons under 18 years of age. We do not knowingly collect personal data from minors. If you believe a minor has registered on our platform, please contact us at privacy@techbazaar.in and we will delete their account and data promptly.</p>
+          </div>
+
+          <div class="pp-sec" id="changes">
+            <div class="pp-num">11</div>
+            <h2>Changes to This Policy</h2>
+            <p>We may update this Privacy Policy from time to time. When we make significant changes, we will notify you via email and/or an in-app notification at least 15 days before the changes take effect. The updated version will always be available at www.techbazaar.in/privacy.</p>
+          </div>
+
+          <div class="pp-sec" id="contact-us">
+            <div class="pp-num">12</div>
+            <h2>Contact Our Privacy Team</h2>
+            <div class="highlight">
+              <strong>Grievance Officer — Data Privacy</strong><br>
+              TechBazaar Private Limited<br>
+              Koramangala 5th Block, Bangalore — 560095<br><br>
+              📧 privacy@techbazaar.in<br>
+              📞 1800-123-4567 (Toll Free)<br>
+              ⏰ Mon–Sat · 10:00 AM – 6:00 PM IST<br>
+              ⏳ We respond to all privacy queries within 30 days.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STRIP -->
+  <section class="pp-strip">
+    <div class="con">
+      <h3>Privacy Questions? We're Here.</h3>
+      <p>Our privacy team responds to all queries within 30 days — usually much faster.</p>
+      <a href="mailto:privacy@techbazaar.in" class="btn-gold">Email Privacy Team</a>
+    </div>
+  </section>
+
+</div>
+</main>
+</body>
+</html>

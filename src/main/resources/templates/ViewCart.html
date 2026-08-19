@@ -1,0 +1,273 @@
+<html th:replace="~{base::layout(~{::main})}">
+<body>
+<main class="row">
+
+<style>
+:root{--ink:#111318;--ink-2:#1a1e28;--amber:#f59e0b;--amber2:#fbbf24;--slate:#8892aa;--green:#10b981;--red:#ef4444;}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:#f3f4f6;}
+.font-display{font-family:'Clash Display',sans-serif;}
+.text-amber{color:var(--amber)!important;}
+.section-tag{font-size:10.5px;font-weight:800;letter-spacing:3px;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px;}
+.section-h{font-family:'Clash Display',sans-serif;font-size:clamp(20px,2.4vw,30px);font-weight:700;letter-spacing:-.5px;}
+.section-h em{font-style:italic;color:var(--amber);}
+
+/* Address bar */
+.address-bar{background:#fff;border-radius:12px;border:1.5px solid #e5e7eb;}
+.addr-badge{font-size:10px;font-weight:700;padding:3px 9px;border-radius:100px;background:rgba(59,130,246,.1);color:#2563eb;text-transform:uppercase;letter-spacing:.5px;}
+.btn-change{border:1.5px solid rgba(245,158,11,.4);color:var(--amber);background:transparent;font-size:12.5px;font-weight:700;border-radius:8px;padding:7px 16px;cursor:pointer;transition:all .2s;}
+.btn-change:hover{background:rgba(245,158,11,.08);}
+
+/* Cart items */
+.cart-item{background:#fff;border-radius:12px;border:1.5px solid #e5e7eb;transition:all .25s;}
+.cart-item:hover{border-color:rgba(245,158,11,.3);box-shadow:0 4px 16px rgba(0,0,0,.07);}
+.item-img-box{width:108px;height:108px;border-radius:10px;background:#f8fafc;border:1.5px solid #f0f0f0;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.item-img-box img{max-width:95px;max-height:95px;object-fit:contain;}
+
+/* Qty */
+.qty-btn{width:28px;height:28px;border-radius:50%;border:1.5px solid #d1d5db;background:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;cursor:pointer;transition:all .2s;}
+.qty-btn:hover{background:var(--amber);border-color:var(--amber);color:var(--ink);}
+.qty-num{min-width:36px;text-align:center;font-weight:700;font-size:14px;border:1.5px solid #e5e7eb;border-radius:6px;padding:3px 8px;}
+
+/* Delivery chip */
+.delivery-chip{background:#f0fdf4;border:1px solid rgba(16,185,129,.15);border-radius:8px;padding:10px 14px;}
+
+/* Price summary */
+.price-summary{background:#fff;border-radius:12px;border:1.5px solid #e5e7eb;}
+.p-row{display:flex;justify-content:space-between;align-items:center;font-size:13.5px;margin-bottom:10px;}
+
+/* Scrollable */
+#MainItemCard{max-height:66vh;overflow-y:auto;}
+#MainItemCard::-webkit-scrollbar{width:4px;}
+#MainItemCard::-webkit-scrollbar-thumb{background:#d1d5db;border-radius:10px;}
+
+/* Buttons */
+.btn-checkout{background:#fb641b;color:#fff;font-weight:800;border:none;font-size:15px;}
+.btn-checkout:hover{background:#e55a16;color:#fff;}
+.btn-remove{font-size:12.5px;color:var(--red);font-weight:700;text-decoration:none;border:none;background:none;cursor:pointer;padding:0;transition:opacity .2s;}
+.btn-remove:hover{opacity:.7;}
+.link-browse{font-size:12.5px;color:#2563eb;font-weight:700;text-decoration:none;}
+.link-browse:hover{text-decoration:underline;}
+
+/* Trust */
+.trust-chip{background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.18);border-radius:100px;padding:4px 12px;font-size:11px;color:#059669;font-weight:700;white-space:nowrap;}
+</style>
+
+<div class="container-xl px-3 py-4">
+
+  <!-- Header -->
+  <div class="mb-4 col-11 mx-auto">
+    <span class="section-tag">Shopping</span>
+    <h1 class="section-h mb-0">My <em>Cart</em></h1>
+  </div>
+
+  <!-- ═══════════ CART HAS ITEMS ═══════════ -->
+  <div th:if="${cartItems.size() > 0}">
+    <div class="row g-4">
+
+      <!-- LEFT -->
+      <div class="col-12 col-lg-8">
+
+        <!-- Address bar -->
+        <div class="address-bar p-3 mb-3">
+          <div class="d-flex align-items-center justify-content-between gap-3 flex-wrap">
+            <div>
+              <div th:if="${session.loggedInUser == null or address == null}" class="d-flex align-items-center gap-2">
+                <i class="fa-solid fa-location-dot" style="color:var(--amber);"></i>
+                <span style="font-size:14px;color:#6b7280;">Select a delivery address</span>
+              </div>
+              <div th:if="${session.loggedInUser != null and address != null}">
+                <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
+                  <i class="fa-solid fa-location-dot" style="color:var(--amber);"></i>
+                  <span style="font-size:13px;color:#6b7280;">Deliver to:</span>
+                  <span class="fw-bold" style="font-size:13.5px;" th:text="${address.name + ', ' + address.pincode}"></span>
+                  <span class="addr-badge" th:text="${address.addressType}"></span>
+                </div>
+                <div class="ms-4 d-flex align-items-center gap-2">
+                  <i class="fa-solid fa-house" style="font-size:11px;color:#9ca3af;"></i>
+                  <span class="text-muted" style="font-size:12.5px;" th:text="${address.address}"></span>
+                </div>
+              </div>
+            </div>
+            <button class="btn-change flex-shrink-0" data-bs-toggle="modal" data-bs-target="#addressModal">
+              <i class="fa-solid fa-pen me-1"></i>Change
+            </button>
+          </div>
+        </div>
+
+        <!-- Item list -->
+        <div class="d-flex flex-column gap-3" id="MainItemCard">
+          <div class="cart-item cart-row p-3" th:each="item : ${cartItems}" th:attr="data-id=${item.id}">
+            <div class="row align-items-center g-3">
+
+              <!-- Image + Qty -->
+              <div class="col-4 col-sm-3 col-md-2">
+                <div class="item-img-box mx-auto">
+                  <img th:src="@{'/ProductImages/'+${item.product.productImages[0]}}" alt="product">
+                </div>
+                <div class="d-flex align-items-center justify-content-center gap-1 mt-2">
+                  <button class="qty-btn" onclick="updateQuantity(this,-1)"><i class="fa-solid fa-minus"></i></button>
+                  <span class="qty-num qty" th:text="${item.quantity}">1</span>
+                  <button class="qty-btn" onclick="updateQuantity(this,1)"><i class="fa-solid fa-plus"></i></button>
+                </div>
+              </div>
+
+              <!-- Info -->
+              <div class="col-8 col-sm-9 col-md-6">
+                <div class="fw-bold mb-1" style="font-size:15px;color:var(--ink);line-height:1.4;" th:text="${item.product.productName}"></div>
+
+                <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
+                  <span style="font-size:10px;font-weight:800;color:var(--amber);text-transform:uppercase;letter-spacing:1px;" th:text="${item.product.brandName}"></span>
+                  <span style="color:#d1d5db;">·</span>
+                  <span class="text-muted" style="font-size:12px;" th:text="${item.product.category.categoryName}"></span>
+                </div>
+                <div class="text-muted mb-2" style="font-size:12px;">
+                  <i class="fa-solid fa-store" style="color:#fb641b;"></i>
+                  Seller: <span th:text="${item.product.seller.name}"></span>
+                </div>
+
+                <div class="d-flex align-items-baseline gap-2 flex-wrap mb-2">
+                  <del class="text-muted" style="font-size:13px;">₹<span class="updated-unit-price" th:text="${item.product.pricePerUnit * item.quantity}"></span></del>
+                  <span class="font-display fw-bold" style="font-size:19px;color:var(--ink);">₹<span class="updated-final-price" th:text="${item.product.finalPrice * item.quantity}"></span></span>
+                  <span class="badge rounded-pill" style="background:rgba(16,185,129,.1);color:#059669;font-size:10px;font-weight:700;" th:text="${item.product.discount + '% Off'}"></span>
+                  <input type="hidden" class="price-per-unit" th:value="${item.product.pricePerUnit}">
+                  <input type="hidden" class="final-price"    th:value="${item.product.finalPrice}">
+                </div>
+
+                <div class="d-flex gap-3">
+                  <a href="/Products" class="link-browse"><i class="fa-solid fa-magnifying-glass me-1"></i>Browse More</a>
+                  <a th:href="@{'/RemoveCartItem/'+${item.id}}" onclick="return confirm('Remove this item?')" class="btn-remove">
+                    <i class="fa-solid fa-trash me-1"></i>Remove
+                  </a>
+                </div>
+              </div>
+
+              <!-- Delivery -->
+              <div class="col-12 col-md-4">
+                <div class="delivery-chip d-flex align-items-center gap-2">
+                  <i class="fa-solid fa-truck" style="color:var(--green);font-size:15px;"></i>
+                  <div>
+                    <div style="font-size:12.5px;font-weight:600;color:var(--ink);">
+                      Delivery by
+                      <span th:text="${#temporals.format(T(java.time.LocalDate).now().plusDays(item.product.maxDeliveryDays),'EEE, MMM dd')}"></span>
+                    </div>
+                    <div style="font-size:11.5px;color:#059669;font-weight:600;" th:if="${item.product.shippingType=='FREE'}">
+                      <i class="fa-solid fa-circle-check"></i> Free Delivery
+                    </div>
+                    
+                    <div style="font-size:11.5px;color:red;font-weight:600;" th:if="${item.product.shippingType=='PAID'}">
+                      <i class="fa-solid fa-circle-check"></i> <span th:text="${item.product.shippingType}"></span> Delivery
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+        <!-- end MainItemCard -->
+
+      </div>
+
+      <!-- RIGHT — Price Summary -->
+      <div class="col-12 col-lg-4">
+        <div class="price-summary p-4 sticky-top" style="top:80px; z-index: 0;">
+          <div class="d-flex align-items-center gap-2 mb-4">
+            <i class="fa-solid fa-receipt" style="color:var(--amber);"></i>
+            <span class="fw-bold" style="font-size:15px;">Price Details</span>
+          </div>
+
+          <div style="background:#f9fafb;border-radius:10px;padding:16px;" class="mb-4">
+            <div class="p-row"><span class="text-muted">Total MRP</span><span id="totalPrice" th:text="${'₹'+totalPrice}"></span></div>
+            <div class="p-row" style="color:#059669;"><span>Discount on MRP</span><span id="discount" th:text="${'-₹'+(totalPrice-finalPrice)}"></span></div>
+            <div class="p-row text-muted"><span>Coupons</span><span>₹0</span></div>
+            <hr class="my-2" style="border-color:#e5e7eb;">
+            <div class="p-row mb-0">
+              <span class="fw-bold" style="font-size:15px;">Total Amount</span>
+              <span class="font-display fw-bold" style="font-size:19px;" id="finalPrice" th:text="${'₹'+finalPrice}"></span>
+            </div>
+          </div>
+
+          <!-- <div class="d-flex flex-wrap gap-2 mb-4">
+            <span class="trust-chip"><i class="fa-solid fa-shield me-1"></i>Secure</span>
+            <span class="trust-chip"><i class="fa-solid fa-rotate-left me-1"></i>7-Day Return</span>
+            <span class="trust-chip"><i class="fa-solid fa-truck me-1"></i>Free Delivery</span>
+          </div>
+ -->
+          <a href="/checkout" class="btn btn-checkout w-100 rounded-3 py-3" style="cursor:pointer;">PROCEED TO CHECKOUT →</a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ═══════════ EMPTY CART ═══════════ -->
+  <div th:if="${cartItems.size() == 0}" class="py-4">
+    <div style="background:#fff;border-radius:16px;border:1.5px solid #e5e7eb;padding:64px 40px;max-width:440px;margin:0 auto;text-align:center;">
+      <div style="font-size:72px;margin-bottom:16px;">🛒</div>
+      <h5 class="fw-bold mb-2">Your cart is empty</h5>
+      <p class="text-muted mb-4">Add items to it now</p>
+      <a href="/Products" class="btn px-4 py-3 rounded-3" style="background:linear-gradient(145deg,#f59e0b,#fbbf24);color:#111318;font-weight:800;border:none;font-size:14px;">Shop Now →</a>
+    </div>
+  </div>
+
+</div>
+
+<!-- ADDRESS MODAL -->
+<div class="modal fade" id="addressModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 rounded-4 shadow">
+      <div class="modal-header border-0 px-4 pt-4 pb-0">
+        <h5 class="modal-title fw-bold">Select Delivery Address</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+
+      <!-- Guest -->
+      <div class="modal-body px-4 pb-4" th:if="${session.loggedInUser == null}">
+        <div class="d-flex align-items-center gap-3 p-3 mb-3 rounded-3" style="background:#f9fafb;border:1.5px solid #e5e7eb;">
+          <i class="fa-solid fa-circle-user" style="font-size:28px;color:#d1d5db;"></i>
+          <div>
+            <div class="fw-bold" style="font-size:14px;">Log in to view saved addresses</div>
+            <a href="/Login" style="font-size:13px;color:var(--amber);font-weight:700;text-decoration:none;">Log in now →</a>
+          </div>
+        </div>
+        <div class="fw-bold mb-2" style="font-size:13px;">Check delivery by pincode</div>
+        <div class="d-flex gap-2">
+          <input type="text" placeholder="Enter pincode" class="form-control rounded-3">
+          <button class="btn px-3 rounded-3 fw-bold" style="background:linear-gradient(145deg,#f59e0b,#fbbf24);color:#111;border:none;white-space:nowrap;">Check</button>
+        </div>
+      </div>
+
+      <!-- Logged in -->
+      <div class="modal-body px-4 pb-4" th:if="${session.loggedInUser != null}">
+        <form action="/ChangeAddress" method="post">
+          <div class="d-flex flex-column gap-2 mb-3" style="max-height:240px;overflow-y:auto;">
+            <label th:each="add : ${addresses}" class="d-flex align-items-start gap-3 p-3 rounded-3"
+                   style="border:1.5px solid #e5e7eb;cursor:pointer;transition:border-color .2s;"
+                   onmouseover="this.style.borderColor='rgba(245,158,11,.4)'"
+                   onmouseout="this.style.borderColor='#e5e7eb'">
+              <input type="radio" th:checked="${add.active}" name="addressId" th:value="${add.id}"
+                     style="accent-color:var(--amber);width:16px;height:16px;margin-top:2px;">
+              <div>
+                <div class="d-flex align-items-center gap-2 mb-1" style="font-size:13.5px;font-weight:700;">
+                  <span th:text="${add.name + ', ' + add.pincode}"></span>
+                  <span style="font-size:10px;padding:2px 8px;border-radius:100px;background:rgba(59,130,246,.1);color:#2563eb;text-transform:uppercase;font-weight:700;" th:text="${add.addressType}"></span>
+                </div>
+                <div class="text-muted" style="font-size:12.5px;" th:text="${add.address}"></div>
+              </div>
+            </label>
+          </div>
+          <div class="d-flex justify-content-between align-items-center">
+            <a href="/User/ManageAddress" style="color:var(--amber);font-size:13px;font-weight:700;text-decoration:none;"><i class="fa-solid fa-plus me-1"></i>Add New Address</a>
+            <button type="submit" class="btn rounded-3 px-4 fw-bold" style="background:linear-gradient(145deg,#f59e0b,#fbbf24);color:#111;border:none;" th:if="${addresses!=null}">Save Address</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+</script>
+</main>
+</body>
+</html>

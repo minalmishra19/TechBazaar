@@ -1,0 +1,190 @@
+<html th:replace="~{Seller/Sellerbase::layout(~{::main})}">
+<body>
+	<main>
+
+		<div class="row">
+			<div class="col-sm-12">
+
+				<div class="card shadow">
+
+					<div class="card-header bg-primary">
+						<h4 class="text-white text-center m-0">Manage Your Products</h4>
+					</div>
+
+					<div class="card-body">
+
+						<div class="table-responsive">
+
+							<table class="table table-bordered" id="example">
+
+								<thead>
+									<tr>
+										<th>Sr.No.</th>
+										<th>Product Image</th>
+										<th>Product Name</th>
+										<th>Description</th>
+										<th>Brand</th>
+										<th>Category</th>
+										<th>Price</th>
+										<th>Discount</th>
+										<th>Final Price</th>
+										<th>Stock</th>
+										<th>Status</th>
+										<th>COD</th>
+										<th>Cancellation</th>
+										<th>Shipping</th>
+										<th>Shipping Charge</th>
+										<th>Delivery Time</th>
+										<th>Return Days</th>
+										<th>Return Conditions</th>
+										<th>Warranty</th>
+										<th>Warranty Duration</th>
+										<th>Warranty Terms</th>
+										<th>Listed</th>
+										<th>Updated</th>
+										<th>Action</th>
+									</tr>
+								</thead>
+
+								<tbody>
+
+									<tr th:each="product, srno : ${products}">
+
+										<td th:text="${srno.index+1}"></td>
+
+										<td><img th:each="img : ${product.productImages}"
+											th:src="@{'/ProductImages/'+${img}}" width="50" height="50"
+											class="border m-1"></td>
+
+										<td th:text="${product.productName}"></td>
+
+										<td><span
+											th:text="${#strings.abbreviate(product.productDescription,40)}"></span>
+
+											<button class="btn btn-link p-0" data-bs-toggle="modal"
+												th:data-bs-target="${'#descModal__'+product.id}">
+												View More</button></td>
+
+										<td th:text="${product.brandName}"></td>
+										<td th:text="${product.category.categoryName}"></td>
+										<td th:text="${'₹'+product.pricePerUnit}"></td>
+										<td th:text="${product.discount+'%'}"></td>
+										<td th:text="${'₹'+product.finalPrice}"></td>
+										<td th:text="${product.quantityAvailable+' Pcs'}"></td>
+
+										<td><span class="badge"
+											th:classappend="${product.status.name()=='AVAILABLE'}?'bg-success':'bg-danger'"
+											th:text="${product.status}"> </span></td>
+
+										<td th:text="${product.codAvailable?'Yes':'No'}"></td>
+										<td th:text="${product.cancellationAllowed?'Yes':'No'}"></td>
+										<td th:text="${product.shippingType}"></td>
+										<td th:text="${'₹'+product.shippingCharge}"></td>
+										<td
+											th:text="${product.minDeliveryDays+'-'+product.maxDeliveryDays+' Days'}"></td>
+										<td th:text="${product.returnDays+' Days'}"></td>
+
+										<td><span
+											th:text="${product.returnConditions!=null ?
+#strings.abbreviate(product.returnConditions,40) :
+'No Return'}"></span>
+
+											<button th:if="${product.returnConditions!=null}"
+												class="btn btn-link p-0" data-bs-toggle="modal"
+												th:data-bs-target="${'#returnModal__'+product.id}">
+												View More</button></td>
+
+										<td th:text="${product.warranty?'Available':'NA'}"></td>
+
+										<td
+											th:text="${product.warranty?
+product.warrantyDuration+' '+product.warrantyUnit:'NA'}"></td>
+
+										<td><span
+											th:text="${product.warranty?
+#strings.abbreviate(product.warrantyTerms,40):'NA'}"></span>
+
+											<button th:if="${product.warranty}" class="btn btn-link p-0"
+												data-bs-toggle="modal"
+												th:data-bs-target="${'#warrantyModal__'+product.id}">
+												View More</button></td>
+
+										<td
+											th:text="${#temporals.format(product.createdAt,'dd-MM-yyyy')}"></td>
+										<td
+											th:text="${#temporals.format(product.updatedAt,'dd-MM-yyyy')}"></td>
+
+										<td><a th:href="@{'ProductVisibility/'+${product.id}}"
+											class="btn btn-sm"
+											th:classappend="${product.visibility?'btn-success':'btn-danger'}"
+											th:text="${product.visibility?'Visible':'Hidden'}"></a> <a
+											href="#" class="btn btn-primary btn-sm">Update</a></td>
+
+									</tr>
+
+								</tbody>
+							</table>
+
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- ================= MODALS ================= -->
+
+		<!-- DESCRIPTION MODAL -->
+		<div th:each="product : ${products}" class="modal fade w-50 mx-auto"
+			th:id="${'descModal__'+product.id}" tabindex="-1">
+			<div class="modal-dialog modal-lg">
+				<div class="modal-content">
+					<div class="modal-header bg-primary text-white">
+						<h5 class="m-0" th:text="${product.productName}"></h5>
+						<button class="btn btn-close btn-close-white" data-bs-dismiss="modal">X</button>
+					</div>
+					<div class="modal-body">
+						<p th:text="${product.productDescription}"></p>
+					</div>
+				</div>
+			</div>
+		</div>
+
+
+		<!-- RETURN MODAL -->
+		<div th:each="product : ${products}" class="modal fade w-50 mx-auto"
+			th:id="${'returnModal__'+product.id}" tabindex="-1">
+			<div class="modal-dialog modal-lg">
+				<div class="modal-content">
+					<div class="modal-header bg-warning">
+						<h5 class="m-0">Return Policy</h5>
+						<button class="btn btn-close" data-bs-dismiss="modal">X</button>
+					</div>
+					<div class="modal-body">
+						<p th:text="${product.returnConditions}"></p>
+					</div>
+				</div>
+			</div>
+		</div>
+
+
+		<!-- WARRANTY MODAL -->
+		<div th:each="product : ${products}" class="modal w-50 mx-auto fade"
+			th:id="${'warrantyModal__'+product.id}" tabindex="-1">
+
+			<div class="modal-dialog modal-lg">
+				<div class="modal-content">
+					<div class="modal-header bg-success text-white">
+						<h5 class="m-0">Warranty Terms</h5>
+						<button class="btn btn-close btn-close-white" data-bs-dismiss="modal">X</button>
+					</div>
+					<div class="modal-body">
+						<p th:text="${product.warrantyTerms}"></p>
+					</div>
+				</div>
+			</div>
+		</div>
+
+
+	</main>
+</body>
+</html>

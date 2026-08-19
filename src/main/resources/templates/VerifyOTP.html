@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bootstrap demo</title>
+<link
+	href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+	rel="stylesheet"
+	integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB"
+	crossorigin="anonymous">
+</head>
+<body>
+
+	<style>
+@import
+	url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;800&family=DM+Sans:wght@400;500;600&display=swap')
+	;
+
+:root {
+	--navy: #0a1628;
+	--gold: #c9a84c;
+	--gold-light: #e8c97a;
+	--muted: #8ba3c7;
+}
+
+body {
+	background: linear-gradient(160deg, #020b1a, #0a1628, #0c1c40);
+	font-family: 'DM Sans', sans-serif;
+	min-height: 100vh;
+}
+
+/* CARD */
+.otp-card {
+	background: rgba(255, 255, 255, .03);
+	border: 1px solid rgba(255, 255, 255, .08);
+	border-radius: 16px;
+	backdrop-filter: blur(10px);
+	color: white;
+}
+
+/* TITLE */
+.otp-title {
+	font-family: 'Playfair Display', serif;
+	font-weight: 800;
+}
+
+/* OTP BOXES */
+.otp-wrapper {
+	display: flex;
+	justify-content: center;
+	gap: 10px;
+}
+
+.otp-input {
+	width: 50px;
+	height: 55px;
+	text-align: center;
+	font-size: 22px;
+	border-radius: 8px;
+	border: 1px solid rgba(255, 255, 255, .2);
+	background: rgba(255, 255, 255, .05);
+	color: white;
+}
+
+.otp-input:focus {
+	outline: none;
+	border-color: var(--gold);
+	box-shadow: 0 0 0 2px rgba(201, 168, 76, .3);
+}
+
+/* BUTTON */
+.btn-gold {
+	background: linear-gradient(135deg, var(--gold), var(--gold-light));
+	border: none;
+	color: #0a1628;
+	font-weight: 600;
+}
+
+.resend {
+	color: var(--muted);
+	cursor: not-allowed;
+}
+
+.resend.active {
+	color: var(--gold);
+	cursor: pointer;
+}
+</style>
+
+
+	<div class="container">
+		<div class="row">
+
+			<div class="col-lg-5 col-md-6 mx-auto mt-5 pt-5">
+
+				<div class="card otp-card shadow-lg p-4 text-center">
+
+					<h2 class="otp-title">Verify OTP</h2>
+					<p class="text-secondary">
+						Code sent to <strong class="text-warning"
+							th:text="${session.email}"> abc@gmail.com </strong>
+					</p>
+
+					<form action="/verify-otp" method="post" id="otpForm">
+
+						<div class="otp-wrapper my-4">
+
+							<input class="otp-input" maxlength="1"> <input
+								class="otp-input" maxlength="1"> <input
+								class="otp-input" maxlength="1"> <input
+								class="otp-input" maxlength="1"> <input
+								class="otp-input" maxlength="1"> <input
+								class="otp-input" maxlength="1">
+
+						</div>
+
+						<!-- Hidden OTP -->
+						<input type="hidden" name="otp" id="finalOtp">
+
+						<button type="submit" class="btn btn-gold w-100">Verify
+							OTP</button>
+
+					</form>
+
+					<p class="mt-3 small">
+						Resend OTP in <span id="timer">60</span>s
+					</p>
+
+					<p>
+						<a id="resendBtn" class="resend text-decoration-none"> Resend
+							Code </a>
+					</p>
+
+				</div>
+
+			</div>
+		</div>
+	</div>
+
+
+	<script>
+
+	/* ================= OTP INPUT LOGIC ================= */
+	
+	const inputs = document.querySelectorAll(".otp-input");
+	const finalOtp = document.getElementById("finalOtp");
+	
+	inputs.forEach((input, index) => {
+	
+	input.addEventListener("input", e=>{
+	input.value = input.value.replace(/[^0-9]/g,'');
+	
+	if(input.value && index < inputs.length-1){
+	inputs[index+1].focus();
+	}
+	updateOtp();
+	});
+	
+	input.addEventListener("keydown", e=>{
+	if(e.key==="Backspace" && !input.value && index>0){
+	inputs[index-1].focus();
+	}
+	});
+	
+	});
+	
+	/* Paste OTP Support */
+	document.addEventListener("paste", e=>{
+	let paste = (e.clipboardData || window.clipboardData)
+	.getData('text').trim();
+	
+	if(paste.length===6){
+	inputs.forEach((input,i)=>{
+	input.value=paste[i];
+	});
+	updateOtp();
+	}
+	});
+	
+	function updateOtp(){
+	finalOtp.value = Array.from(inputs)
+	.map(i=>i.value)
+	.join('');
+	}
+	
+	
+	/* ================= RESEND TIMER ================= */
+	
+	let seconds = 60;
+	const timer = document.getElementById("timer");
+	const resendBtn = document.getElementById("resendBtn");
+	
+	const countdown = setInterval(()=>{
+	seconds--;
+	timer.innerText = seconds;
+	
+	if(seconds<=0){
+	clearInterval(countdown);
+	timer.innerText="0";
+	resendBtn.classList.add("active");
+	resendBtn.style.cursor="pointer";
+	}
+	},1000);
+	
+	
+	/* ================= RESEND CLICK ================= */
+	
+	resendBtn.addEventListener("click",()=>{
+	if(!resendBtn.classList.contains("active")) return;
+	
+	window.location.href="/ResendOTP";
+	});
+	
+	
+	
+	/* ================= ALERT MESSAGE ================= */
+	
+	var msg = "[[${msg}]]";
+	if(msg && msg!==""){
+	alert(msg);
+	}
+
+</script>
+
+</body>
+</html>

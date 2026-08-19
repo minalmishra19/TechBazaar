@@ -1,0 +1,393 @@
+<html lang="en" th:fragment="layout(content)">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tech Bazaar - Online Shopping</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+  	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+ 	<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  	<link href="/css/style.css" rel="stylesheet" type="text/css">
+  	<style type="text/css">
+  		*{
+  			font-family: new times roman;
+  		}
+  		.main-search-box{
+  			/* margin-bottom:-16px;  */
+  		}
+  		
+  		.address-form-card {
+		    max-width: 750px;
+		    margin: auto;
+		}
+		
+		.address-card {
+		    transition: 0.3s;
+		}
+		
+		.address-card:hover {
+		    transform: translateY(-3px);
+		    box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+		}
+  		
+  	</style>
+  </head>
+  <body>
+    <div class="container-fluid">
+    	<!-- Top Header -->
+    	<div class="row bg-secondary-subtle">
+    		<div class="col-sm-11 mx-auto ">
+    			<div class="row">
+    				<div class="col-md-5">
+    					<p class="text-secondary text-md-start text-center m-0 py-2">Welcome to worldwide TechBazaar</p>
+    				</div>
+    				<div class="col-md-7 py-2 text-md-end text-center text-secondary">
+    					<span style="white-space: nowrap;"><i class="fa-solid fa-location-dot text-info"></i> Deliver to 226021</span>
+    					<span class="mx-2 px-2" style="white-space : nowrap; border-left:1px solid grey; border-right: 1px solid grey;"><i class="fa-solid fa-truck text-info"></i> Track your order</span>
+    					<span style="white-space: nowrap;"><i class="fa-solid fa-tag text-info"></i> All Offers</span>
+    				</div>
+    			</div>
+    		</div>
+    	</div>
+    	
+    	<!-- Main Header -->
+    	<div class="row header shadow-sm sticky-top">
+		  <div class="col-sm-11 mx-auto">   
+		    <nav class="navbar navbar-expand-lg navbar-dark">
+		      <div class="container-fluid">
+		
+		        <!-- Sidebar Toggle -->
+		        <button class="btn btn-outline-light me-3" type="button"
+		          data-bs-toggle="offcanvas" data-bs-target="#offcanvasExample">
+		          <i class="fa-solid fa-bars"></i>
+		        </button>
+		
+		        <!-- Brand -->
+		        <a class="navbar-brand fw-bold fs-4" href="#">
+		          <span style="color:#f59e0b;">Tech</span>Bazaar
+		        </a>
+		
+		        <!-- Search Bar -->
+		        <form class="d-none d-lg-flex mx-auto w-50">
+		          <div class="input-group search-box main-search-box">
+		            <input type="search" class="form-control rounded-start-5" placeholder="Search products...">
+		            <button class="btn btn-search-top rounded-end-5" style="background: #f59e0b;">
+		              <i class="bi bi-search"></i>
+		            </button>
+		          </div>
+		        </form>
+		
+		        <!-- Right Section -->
+		        <div class="d-flex align-items-center gap-4">	
+		          <!-- Login / Profile -->
+		          <a th:if="${session.loggedInUser == null}" href="/Login"
+		            class="nav-icon d-flex align-items-center">
+		            <i class="bi bi-person-circle fs-5"></i>
+		            <span class="d-none d-md-inline ms-1">Sign In</span>
+		          </a>
+		
+		          <div th:if="${session.loggedInUser != null}" class="dropdown">
+
+					  <a class="nav-icon d-flex align-items-center dropdown-toggle"
+					     href="#"
+					     role="button"
+					     data-bs-toggle="dropdown"
+					     aria-expanded="false">
+					
+					    <i class="bi bi-person-circle fs-5"></i>
+					    <span class="d-none d-md-inline ms-1">Profile</span>
+					  </a>
+					
+					  <ul class="dropdown-menu dropdown-menu-end shadow">
+					    <li>
+					      <a class="dropdown-item" href="/User/Profile">
+					        <i class="bi bi-person me-2"></i> View Profile
+					      </a>
+					    </li>
+					    
+					     <li>
+					      <a class="dropdown-item" href="/User/ManageAddress">
+					        <i class="bi bi-geo-alt me-2"></i> Manage Addresses
+					      </a>
+					    </li>
+					
+					    <li>
+					      <a class="dropdown-item" href="/User/ChangePassword">
+					        <i class="bi bi-key me-2"></i> Change Password
+					      </a>
+					    </li>
+					
+					    <li><hr class="dropdown-divider"></li>
+					
+					    <li>
+					      <a class="dropdown-item text-danger" href="/User/logout">
+					        <i class="bi bi-box-arrow-right me-2"></i> Logout
+					      </a>
+					    </li>
+					  </ul>
+					
+					</div>
+		          
+		
+		          <!-- Cart -->
+		          <a href="/ViewCart" class="nav-icon position-relative">
+		            <i class="bi bi-cart3 fs-5"></i>
+		            <span class="badge rounded-pill bg-danger cart-badge" th:text="${cartItemCount}" id="cartItemCount">2</span>
+		          </a>
+		          
+		          <a th:if="${session.loggedInUser == null}" href="/SellerRegistration" class="btn bg-amber-grad rounded-pill">Became a Seller</a>
+		        </div>	
+		      </div>
+		    </nav>	
+		  </div>
+		</div>
+   
+   	
+   		<!--Main Content From other Pages  -->
+   		<div th:replace="${content}" class="main">
+   			
+   		</div>
+ 		
+ 		
+ 		<div class="row">
+ 			<footer class="tech-footer">
+				
+				<style>
+				
+				/* ================= FOOTER ================= */
+				
+				.tech-footer{
+				    background:#111827;
+				    color:#d1d5db;
+				    padding-top:60px;
+				    font-family:'Poppins',sans-serif;
+				}
+				
+				.tech-footer h5{
+				    color:white;
+				    font-weight:600;
+				    margin-bottom:20px;
+				}
+				
+				.footer-link{
+				    text-decoration:none;
+				    color:#d1d5db;
+				    display:block;
+				    margin-bottom:10px;
+				    transition:0.3s;
+				}
+				
+				.footer-link:hover{
+				    color:#60a5fa;
+				    padding-left:5px;
+				}
+				
+				/* SOCIAL ICONS */
+				
+				.social-icon{
+				    width:40px;
+				    height:40px;
+				    text-align:center;
+				    border-radius:50%;
+				    background:#1f2937;
+				    color:white;
+				    margin-right:10px;
+				    display:inline-block;
+				    transition:0.3s;
+				    padding-top : 12px;
+				}
+				
+				.social-icon:hover{
+				    background:#2563eb;
+				    transform:translateY(-3px);
+				}
+				
+				/* BOTTOM BAR */
+				
+				.footer-bottom{
+				    border-top:1px solid #374151;
+				    margin-top:40px;
+				    padding:20px 0;
+				    font-size:14px;
+				}
+				
+				.payment-icon{
+				    font-size:28px;
+				    margin-right:10px;
+				    color:#9ca3af;
+				}
+				
+				.payment-icon:hover{
+				    color:white;
+				}
+				
+				</style>
+				
+				
+				<div class="container">
+				
+				<div class="row">
+				
+				<!-- BRAND -->
+				<div class="col-md-3">
+				<h4 class="text-white fw-bold">TechBazaar</h4>
+				<p>
+				TechBazaar is a modern multi-vendor ecommerce marketplace
+				providing secure shopping, trusted sellers and fast delivery experience.
+				</p>
+				
+				<div class="mt-3">
+				<a href="#" class="social-icon"><i class="bi bi-facebook"></i></a>
+				<a href="#" class="social-icon"><i class="bi bi-instagram"></i></a>
+				<a href="#" class="social-icon"><i class="bi bi-twitter-x"></i></a>
+				<a href="#" class="social-icon"><i class="bi bi-linkedin"></i></a>
+				</div>
+				</div>
+				
+				
+				<!-- QUICK LINKS -->
+				<div class="col-md-2">
+				<h5>Quick Links</h5>
+				<a href="/" class="footer-link">Home</a>
+				<a href="/Products" class="footer-link">Products</a>
+				<a href="/Services" class="footer-link">Services</a>
+				<a href="/About" class="footer-link">About Us</a>
+				<a href="/Contact" class="footer-link">Contact</a>
+				</div>
+				
+				
+				<!-- CUSTOMER SERVICE -->
+				<div class="col-md-2">
+				<h5>Customer Service</h5>
+				<a href="/Careers" class="footer-link">Careers</a>
+				<a href="/TermsConditions" class="footer-link">Terms & Conditions</a>
+				<a href="/PrivacyPolicy" class="footer-link">Privacy Policy</a>
+				<a href="#" class="footer-link">Returns</a>
+				<a href="#" class="footer-link">Help Center</a>
+				</div>
+				
+				
+				<!-- SELLER -->
+				<div class="col-md-2">
+				<h5>For Sellers</h5>
+				<a href="#" class="footer-link">Become Seller</a>
+				<a href="#" class="footer-link">Seller Dashboard</a>
+				<a href="#" class="footer-link">Seller Policy</a>
+				<a href="#" class="footer-link">Payments</a>
+				<a href="#" class="footer-link">Seller Support</a>
+				</div>
+				
+				
+				<!-- NEWSLETTER -->
+				<div class="col-md-3">
+				<h5>Subscribe Newsletter</h5>
+				<p>Get updates about offers & new products.</p>
+				
+				<!-- <div class="input-group">
+				<input type="email" class="form-control news-input" placeholder="Your Email">
+				<button class="btn btn-primary news-btn">
+				Subscribe
+				</button>
+				</div> -->
+				
+				<div class="mt-4">
+				<i class="bi bi-geo-alt"></i> Lucknow, Uttar Pradesh, India<br>
+				<i class="bi bi-envelope"></i> support@techbazaar.com<br>
+				<i class="bi bi-telephone"></i> +91 98765 43210
+				</div>
+				
+				</div>
+				
+				</div>
+				
+				
+				<!-- BOTTOM -->
+				<div class="footer-bottom text-center">
+				
+				<div class="mb-2">
+				
+				<i class="bi bi-credit-card payment-icon"></i>
+				<i class="bi bi-paypal payment-icon"></i>
+				<i class="bi bi-wallet2 payment-icon"></i>
+				<i class="bi bi-cash-coin payment-icon"></i>
+				
+				</div>
+				
+				<p class="mb-0">
+				© 2026 TechBazaar. All Rights Reserved | Designed by TechBazaar Team
+				</p>
+				
+				</div>
+				
+				</div>
+				
+				</footer>
+ 		</div>
+    </div>
+  
+  
+<!-- Sidebar -->
+<div class="offcanvas offcanvas-start sidebar" tabindex="-1" id="offcanvasExample">
+  
+  <!-- Header -->
+  <div class="offcanvas-header border-bottom">
+    <h5 class="offcanvas-title fw-bold text-white">
+      <i class="bi bi-grid-fill me-2"></i> TechBazaar
+    </h5>
+    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
+  </div>
+
+  <!-- Body -->
+  <div class="offcanvas-body p-0">
+    <ul class="nav flex-column sidebar-menu">
+
+      <li class="nav-item">
+        <a class="nav-link active" href="/">
+          <i class="bi bi-house-door me-2"></i> Home
+        </a>
+      </li>
+
+      <li class="nav-item">
+        <a class="nav-link" href="/Orders">
+          <i class="bi bi-bag-check me-2"></i> Orders
+        </a>
+      </li>
+
+      <li class="nav-item">
+        <a class="nav-link" href="/Products">
+          <i class="bi bi-box-seam me-2"></i> Products
+        </a>
+      </li>
+
+      <li class="nav-item">
+        <a class="nav-link" href="/Services">
+          <i class="bi bi-gear me-2"></i> Services
+        </a>
+      </li>
+
+      <li class="nav-item">
+        <a class="nav-link" href="/AboutUs">
+          <i class="bi bi-info-circle me-2"></i> About Us
+        </a>
+      </li>
+
+      <li class="nav-item">
+        <a class="nav-link" href="/ContactUs">
+          <i class="bi bi-telephone me-2"></i> Contact Us
+        </a>
+      </li>
+      
+      <li class="nav-item">
+        <a class="nav-link" href="/PrivacyPolicy">
+          <i class="bi bi-file-earmark-ruled me-2"></i> Privacy & Policy
+        </a>
+      </li>
+
+    </ul>
+  </div>
+</div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+	<script type="text/javascript" src="/js/main.js"></script>
+  </body>
+</html>

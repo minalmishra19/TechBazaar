@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html th:replace="~{base::layout(~{::main})}">
+<body>
+
+<main class="container my-4">
+<style>
+	.main-search-box{
+  			margin-bottom:0px; 
+  		}
+</style>
+
+<!-- ================= PAGE HEADER ================= -->
+<div class="d-flex justify-content-between align-items-center mb-3 col-sm-11 mx-auto">
+    <h4 class="fw-bold">
+        <i class="bi bi-geo-alt-fill text-primary"></i> Manage Saved Addresses
+    </h4>
+
+    <button class="btn btn-primary"
+            data-bs-toggle="collapse"
+            data-bs-target="#addressFormCollapse">
+        <i class="bi bi-plus-lg"></i> Add New Address
+    </button>
+</div>
+
+
+<!-- ================= COLLAPSIBLE FORM ================= -->
+<div class="collapse mb-4" id="addressFormCollapse">
+
+    <div class="card shadow-sm border address-form-card">
+        <div class="card-body">
+
+            <form th:object="${savedAddressDto}" method="post">
+
+                <div class="row g-3">
+
+                    <div class="col-md-6">
+                        <input type="text" class="form-control rounded-0 p-2" placeholder="Full Name" th:field="*{name}" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <input type="text" class="form-control rounded-0 p-2" placeholder="Mobile Number" th:field="*{contactNo}" required>
+                    </div>
+
+                    <div class="col-md-4">
+                        <input type="text" class="form-control rounded-0 p-2" placeholder="Pincode" th:field="*{pincode}" required>
+                    </div>
+
+                    <div class="col-md-8">
+                        <input type="text" class="form-control rounded-0 p-2" placeholder="Locality" th:field="*{locality}" required>
+                    </div>
+
+                    <div class="col-12">
+                        <textarea class="form-control rounded-0 p-2" placeholder="Full Address (House No, Building, Street, Area)" rows="2" th:field="*{address}" required></textarea>
+                    </div>
+
+                    <div class="col-md-6">
+                        <input type="text" class="form-control rounded-0 p-2" placeholder="City / District" th:field="*{cityDistrict}" required>
+                    </div>
+
+                   <div class="col-md-6">
+					    <select class="form-select rounded-0 p-2" th:field="*{state}" required>
+					        <option value="">--Select State--</option>
+					
+					        <option value="Andhra Pradesh">Andhra Pradesh</option>
+					        <option value="Arunachal Pradesh">Arunachal Pradesh</option>
+					        <option value="Assam">Assam</option>
+					        <option value="Bihar">Bihar</option>
+					        <option value="Chhattisgarh">Chhattisgarh</option>
+					        <option value="Goa">Goa</option>
+					        <option value="Gujarat">Gujarat</option>
+					        <option value="Haryana">Haryana</option>
+					        <option value="Himachal Pradesh">Himachal Pradesh</option>
+					        <option value="Jharkhand">Jharkhand</option>
+					        <option value="Karnataka">Karnataka</option>
+					        <option value="Kerala">Kerala</option>
+					        <option value="Madhya Pradesh">Madhya Pradesh</option>
+					        <option value="Maharashtra">Maharashtra</option>
+					        <option value="Manipur">Manipur</option>
+					        <option value="Meghalaya">Meghalaya</option>
+					        <option value="Mizoram">Mizoram</option>
+					        <option value="Nagaland">Nagaland</option>
+					        <option value="Odisha">Odisha</option>
+					        <option value="Punjab">Punjab</option>
+					        <option value="Rajasthan">Rajasthan</option>
+					        <option value="Sikkim">Sikkim</option>
+					        <option value="Tamil Nadu">Tamil Nadu</option>
+					        <option value="Telangana">Telangana</option>
+					        <option value="Tripura">Tripura</option>
+					        <option value="Uttar Pradesh">Uttar Pradesh</option>
+					        <option value="Uttarakhand">Uttarakhand</option>
+					        <option value="West Bengal">West Bengal</option>
+					
+					        <!-- Union Territories -->
+					        <option value="Chandigarh">Chandigarh</option>
+					        <option value="Delhi">Delhi</option>
+					       
+					    </select>
+					</div>
+				                   
+
+                    <div class="col-md-6">
+                        <input type="text" class="form-control rounded-0 p-2" placeholder="Landmark (Optional)" th:field="*{landmark}">
+                    </div>
+
+                    <div class="col-md-6">
+                        <input type="text" class="form-control rounded-0 p-2" placeholder="Alternate Phone (Optional)" th:field="*{altContactNo}">
+                    </div>
+
+                    <div class="col-12">
+                        <select class="form-select rounded-0 p-2" th:field="*{addressType}">
+                            <option value="">Select Address Type</option>
+                            <option value="HOME">Home</option>
+                            <option value="WORK">Work</option>
+                        </select>
+                    </div>
+
+                </div>
+
+                <div class="text-end mt-4">
+                    <button type="submit" class="btn btn-success px-4">
+                        <i class="bi bi-save"></i> Save Address
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+</div>
+
+
+<!-- ================= SAVED ADDRESSES ================= -->
+<div class="row g-3">
+
+    <div class="col-md-11 mx-auto"
+         th:each="addr : ${savedAddresses}">
+
+        <div class="card shadow-sm border address-card">
+
+            <div class="card-body position-relative">
+
+                <!-- 3 DOT MENU -->
+                <div class="dropdown position-absolute top-0 end-0 m-2">
+                    <button class="btn btn-light btn-sm" data-bs-toggle="dropdown">
+                        <i class="bi bi-three-dots-vertical"></i>
+                    </button>
+
+                    <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                        <li>
+                            <a class="dropdown-item" th:href="@{'/address/edit/' + ${addr.id}}">
+                                <i class="bi bi-pencil"></i> Edit
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item text-danger" th:href="@{'/address/delete/' + ${addr.id}}">
+                                <i class="bi bi-trash"></i> Delete
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- TYPE BADGE -->
+                <span class="badge bg-primary mb-2" th:text="${addr.addressType}">
+                </span>
+
+                <h6 class="fw-bold mb-1" th:text="${addr.name}">
+                </h6>
+
+                <p class="mb-1 text-muted">
+                    <span th:text="${addr.address}"></span>,
+                    <span th:text="${addr.locality}"></span>,
+                    <span th:text="${addr.cityDistrict}"></span>,
+                    <span th:text="${addr.state}"></span> -
+                    <span th:text="${addr.pincode}"></span>
+                </p>
+
+                <p class="mb-1">
+                    <i class="bi bi-telephone"></i>
+                    <span th:text="${addr.contactNo}"></span>
+                </p>
+
+                <p class="text-muted mb-0"
+                   th:if="${addr.altContactNo != null}">
+                    Alt: <span th:text="${addr.altContactNo}"></span>
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+</main>
+
+</body>
+</html>

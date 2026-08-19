@@ -1,0 +1,279 @@
+<html th:replace="~{base::layout(~{::main})}">
+<body>
+<main>
+
+<style>
+body{background:#f1f3f6;}
+.checkout-card{border:none;}
+.place-order-btn{
+    background:#fb641b;
+    color:#fff;
+    font-weight:600;
+    border:none;
+    padding:12px;
+}
+.place-order-btn:hover{background:#e65c18;}
+.qty-btn{
+    width:28px;height:28px;
+    border-radius:50%;
+    border:1px solid #ccc;
+    background:#fff;
+}
+.qty-btn:hover{
+    background:#2874f0;
+    color:#fff;
+    border-color:#2874f0;
+}
+.price-card-items{
+    display:flex;
+    justify-content:space-between;
+    font-size:14px;
+}
+</style>
+
+<div class="container mt-4">
+<div class="row">
+
+<!-- ================= LEFT SIDE ================= -->
+<div class="col-md-8">
+
+<!-- ADDRESS -->
+<div class="card checkout-card shadow p-3 mb-3">
+    <h6 class="fw-bold">Delivery Address</h6>
+    <p th:if="${address != null}">
+        <b th:text="${address.name}"></b>,
+        <span th:text="${address.address}"></span>,
+        <span th:text="${address.cityDistrict}"></span>,
+        <span th:text="${address.pincode}"></span>
+    </p>
+    <p th:if="${address == null}" class="text-danger">
+        No address selected.
+    </p>
+</div>
+
+<!-- ORDER SUMMARY -->
+<div class="card checkout-card shadow p-3 mb-5">
+<h6 class="fw-bold">Order Summary</h6>
+
+<!-- ================= BUY NOW ================= -->
+<div th:if="${isBuyNow}" class="row border-bottom py-3">
+
+    <div class="col-md-3 text-center">
+        <img th:src="@{'/ProductImages/'+${buyNowProduct.productImages[0]}}" width="100">
+    </div>
+
+    <div class="col-md-6">
+        <p class="fw-bold m-0" th:text="${buyNowProduct.productName}"></p>
+
+        <p class="text-success fw-bold">
+            ₹<span id="buyNowItemTotal" th:text="${buyNowProduct.finalPrice * 1}"></span>
+        </p>
+
+        <div class="d-flex align-items-center mt-2">
+
+            <button type="button" class="qty-btn" onclick="updateBuyNowQty(-1)">-</button>
+
+            <div class="mx-3" id="buyNowQty" th:text="${param.qty != null ? param.qty : 1}"></div>
+
+            <button type="button" class="qty-btn" onclick="updateBuyNowQty(1)">+</button>
+        </div>
+
+        <input type="hidden" id="mrpPrice" th:value="${buyNowProduct.pricePerUnit}">
+
+        <input type="hidden" id="finalPricePerUnit" th:value="${buyNowProduct.finalPrice}">
+    </div>
+</div>
+
+<!-- ================= CART FLOW ================= -->
+<div th:if="${!isBuyNow}" th:each="item : ${cartItems}" class="row border-bottom py-3 checkout-row" th:attr="data-id=${item.id}">
+
+    <div class="col-md-3 text-center">
+        <img th:src="@{'/ProductImages/'+${item.product.productImages[0]}}" width="100">
+    </div>
+    <div class="col-md-6">
+        <p class="fw-bold m-0" th:text="${item.product.productName}"></p>
+        <p class="text-success fw-bold">
+            ₹<span class="updated-price" th:text="${item.product.finalPrice * item.quantity}"></span>
+        </p>
+
+        <div class="d-flex align-items-center">
+            <button type="button" class="qty-btn" onclick="updateQty(this,-1)">-</button>
+            <div class="mx-3 qty" th:text="${item.quantity}"></div>
+            <button type="button" class="qty-btn" onclick="updateQty(this,1)">+</button>
+        </div>
+
+        <input type="hidden" class="price" th:value="${item.product.finalPrice}">
+    </div>
+</div>
+
+</div>
+</div>
+
+<!-- ================= RIGHT SIDE ================= -->
+<div class="col-md-4">
+
+<!-- PRICE DETAILS -->
+<div class="card p-3 mb-3">
+<h5>Price Details</h5>
+
+<div class="card bg-light border-0 p-3">
+
+<p class="price-card-items">
+    <span>Total MRP</span>
+    ₹<span id="totalMrp" th:text="${totalPrice}"></span>
+</p>
+
+<p class="price-card-items text-success">
+    <span>Discount</span>
+    ₹<span id="discountAmount}"
+          th:text="${totalPrice - finalPrice}"></span>
+</p>
+
+<hr>
+
+<p class="fw-bold price-card-items">
+    <span>Total Amount</span>
+    ₹<span id="finalAmount"
+            th:text="${finalPrice}"></span>
+</p>
+
+</div>
+</div>
+
+<!-- PAYMENT FORM -->
+<div class="card checkout-card shadow p-3">
+
+<h6 class="fw-bold">Payment Method</h6>
+
+<form id="orderForm">
+    <!-- BUY NOW HIDDEN -->
+    <input th:if="${isBuyNow}" type="hidden" name="productId" th:value="${buyNowProduct.id}">
+    <input th:if="${isBuyNow}" type="hidden" name="quantity" id="hiddenQty" th:value="${param.qty != null ? param.qty : 1}">
+    <input type="radio" name="paymentMethod" value="COD" checked>
+    Cash On Delivery <br>
+    <input type="radio" name="paymentMethod" value="ONLINE">
+    Online Payment <br>
+    <button type="button" onclick="placeOrder()" class="btn place-order-btn w-100 mt-3">
+        PLACE ORDER
+    </button>
+</form>
+
+</div>
+</div>
+
+</div>
+</div>
+
+<!-- ================= JS ================= -->
+
+<script>
+function updateBuyNowQty(change){
+
+    let qtyElement = document.getElementById("buyNowQty");
+    let hiddenQty = document.getElementById("hiddenQty");
+
+    let mrp = parseFloat(document.getElementById("mrpPrice").value);
+    let finalPerUnit = parseFloat(document.getElementById("finalPricePerUnit").value);
+
+    let totalMrpSpan = document.getElementById("totalMrp");
+    let discountSpan = document.getElementById("discountAmount");
+    let finalAmountSpan = document.getElementById("finalAmount");
+    let itemTotalSpan = document.getElementById("buyNowItemTotal");
+
+    let qty = parseInt(qtyElement.innerText);
+    qty += change;
+
+    if(qty < 1) qty = 1;
+    if(qty > 10) qty = 10;
+
+    qtyElement.innerText = qty;
+    hiddenQty.value = qty;
+
+    let totalMrp = mrp * qty;
+    let finalTotal = finalPerUnit * qty;
+    let discount = totalMrp - finalTotal;
+
+    itemTotalSpan.innerText = finalTotal;
+    totalMrpSpan.innerText = totalMrp;
+    discountSpan.innerText = discount;
+    finalAmountSpan.innerText = finalTotal;
+}
+</script>
+
+<script>
+function updateQty(btn,change){
+
+    let row = btn.closest(".checkout-row");
+    let qtyElement = row.querySelector(".qty");
+    let price = parseFloat(row.querySelector(".price").value);
+
+    let qty = parseInt(qtyElement.innerText);
+    qty += change;
+
+    if(qty < 1) qty = 1;
+    if(qty > 10) qty = 10;
+
+    qtyElement.innerText = qty;
+    row.querySelector(".updated-price").innerText = qty * price;
+
+    let cartId = row.getAttribute("data-id");
+
+    fetch('/UpdateQuantity/'+cartId+'?quantity='+qty,{
+        method:'POST'
+    });
+}
+</script>
+
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+<script>
+function placeOrder(){
+
+    let form = document.getElementById("orderForm");
+    let formData = new URLSearchParams(new FormData(form));
+
+    fetch('/place-order',{
+        method:'POST',
+        headers:{'Content-Type':'application/x-www-form-urlencoded'},
+        body:formData
+    })
+    .then(res=>res.json())
+    .then(data=>{
+
+        if(data.status === "COD_SUCCESS"){
+            alert("Order Placed Successfully");
+            window.location.href="/orders";
+        }
+
+        if(data.status === "ONLINE"){
+
+            var options={
+                key:data.key,
+                amount:data.amount,
+                currency:"INR",
+                order_id:data.razorpayOrderId,
+                handler:function(response){
+
+                    fetch("/verify-payment",{
+                        method:"POST",
+                        headers:{"Content-Type":"application/json"},
+                        body:JSON.stringify(response)
+                    })
+                    .then(res=>res.text())
+                    .then(()=>{
+                        alert("Payment Successful");
+                        window.location.href="/orders";
+                    });
+                }
+            };
+
+            var rzp=new Razorpay(options);
+            rzp.open();
+        }
+    });
+}
+</script>
+
+</main>
+</body>
+</html>

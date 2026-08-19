@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html th:replace="~{base::layout(~{::main})}">
+
+<body>
+<main class="pdp-wrapper">
+
+<style>
+
+.main-search-box{
+	margin-bottom:0px; 	
+}
+/* Minimal Custom CSS - Only unique classes */
+.pdp-wrapper {
+    background: #f8f9fa;
+    padding-bottom: 60px;
+}
+
+.pdp-img-main {
+    height: 350px !important;
+    width : 100% !important;
+    object-fit: contain;
+    transition: transform 0.3s;
+}
+
+.pdp-img-main:hover {
+    transform: scale(1.05);
+}
+
+.pdp-thumbnail {
+    width: 50px;
+    height: 50px;
+    cursor: pointer;
+    object-fit: cover;
+    border: 2px solid #dee2e6;
+    transition: all 0.3s;
+}
+
+.pdp-thumbnail:hover,
+.pdp-thumbnail.active {
+    border-color: #ff6b35;
+}
+
+.pdp-price-large {
+    font-size: 2rem;
+    font-weight: 700;
+}
+
+.pdp-badge-discount {
+    background: #dc3545;
+}
+
+.pdp-sticky-card {
+    position: sticky;
+    top: 20px;
+}
+
+.pdp-faq-item {
+    cursor: pointer;
+}
+
+.pdp-faq-answer {
+    display: none;
+}
+
+.pdp-faq-item.active .pdp-faq-answer {
+    display: block;
+}
+
+.pdp-mobile-footer {
+    display: none;
+}
+
+@media (max-width: 768px) {
+    .pdp-desktop-actions {
+        display: none !important;
+    }
+    
+    .pdp-mobile-footer {
+        display: block;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: white;
+        padding: 10px;
+        box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+        z-index: 1000;
+    }
+    
+    .pdp-sticky-card {
+        position: static;
+    }
+    
+    .pdp-img-main {
+        height: 280px;
+    }
+}
+</style>
+
+<div class="container-fluid py-3">
+    
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb bg-white p-3 rounded shadow-sm">
+            <li class="breadcrumb-item"><a href="/" class="text-decoration-none"><i class="fas fa-home"></i> Home</a></li>
+            <li class="breadcrumb-item"><a th:href="@{'/Products/'+${product.category.categoryName}}" class="text-decoration-none" th:text="${product.category.categoryName}">Electronics</a></li>
+            <li class="breadcrumb-item active" aria-current="page" th:text="${product.productName}">Product</li>
+        </ol>
+    </nav>
+    
+    <!-- Main Product Grid -->
+    <div class="row g-3">
+        
+        <!-- Image Gallery Column -->
+        <div class="col-lg-4">
+            <div class="card shadow-sm pdp-sticky-card">
+                <div class="card-body">
+                    <!-- Main Image -->
+                    <div class="position-relative bg-light rounded p-2 mb-3 text-center">
+                        <img id="pdpMainImage" class="pdp-img-main img-fluid"
+                             th:src="@{'/ProductImages/'+${product.productImages[0]}}"
+                             th:alt="${product.productName}">
+                        
+                        <!-- Badges -->
+                        <div class="position-absolute top-0 start-0 m-2">
+                            <span class="badge pdp-badge-discount mb-1 d-block" th:if="${product.discount > 0}"
+                                  th:text="${product.discount + '% OFF'}">25% OFF</span>
+                            <span class="badge bg-success" th:if="${product.status.name()=='AVAILABLE'}">In Stock</span>
+                            <span class="badge bg-secondary" th:if="${product.status.name()=='OUT_OF_STOCK'}">Out of Stock</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Thumbnail Gallery -->
+                    <div class="d-flex gap-2 overflow-auto pb-2">
+                        <img th:each="image, iter : ${product.productImages}"
+                             class="pdp-thumbnail rounded"
+                             th:classappend="${iter.index == 0 ? 'active' : ''}"
+                             th:src="@{'/ProductImages/'+${image}}"
+                             th:alt="'Image ' + ${iter.index + 1}"
+                             th:onclick="'changePdpImage(this, \'' + @{'/ProductImages/' + ${image}} + '\')'">
+                    </div>
+                    
+                    <!-- Desktop Action Buttons -->
+                    <div class="pdp-desktop-actions mt-3">
+                        <div class="d-grid gap-2">
+                            <button class="btn btn-outline-danger btn-md" 
+                                    th:onclick="addToCart([[${product.id}]])"
+                                    th:disabled="${product.status.name()=='OUT_OF_STOCK'}">
+                                <i class="fas fa-shopping-cart"></i> Add to Cart
+                            </button>
+                            <button class="btn btn-warning btn-md" th:onclick="buyNow([[${product.id}]])"
+                                    th:disabled="${product.status.name()=='OUT_OF_STOCK'}">
+                                <i class="fas fa-bolt"></i> Buy Now
+                            </button>
+                            <button class="btn btn-outline-secondary">
+                                <i class="far fa-heart"></i> Add to Wishlist
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Product Info Column -->
+        <div class="col-lg-5">
+            <div class="card shadow-sm mb-3">
+                <div class="card-body">
+                    <!-- Product Title -->
+                    <h1 class="h5 fw-bold mb-2" th:text="${product.productName}">
+                        Samsung Galaxy S23 Ultra 5G (Phantom Black, 12GB, 256GB)
+                    </h1>
+                    
+                    <!-- Brand & Category -->
+                    <div class="mb-3">
+                        <span class="badge bg-primary me-1" th:text="${product.brandName}">Samsung</span>
+                        <span class="text-muted">
+                            <i class="fas fa-tag"></i>
+                            <span th:text="${product.category.categoryName}">Smartphones</span>
+                        </span>
+                        <span class="ms-1">
+                            <span class="text-warning">★★★★☆</span>
+                            <small class="text-muted">(4.5) 2,847 ratings</small>
+                        </span>
+                    </div>
+                    
+                    <!-- Price Section -->
+                    <div class="border-start border-danger border-4 bg-light p-3 rounded mb-3">
+                        <div class="pdp-price-large text-dark">
+                            ₹<span th:text="${#numbers.formatDecimal(product.finalPrice, 0, 0)}">89,999</span>
+                        </div>
+                        <div class="d-flex align-items-center gap-2 flex-wrap">
+                            <span class="text-decoration-line-through text-muted">
+                                M.R.P.: ₹<span th:text="${#numbers.formatDecimal(product.pricePerUnit, 0, 0)}">1,19,999</span>
+                            </span>
+                            <span class="badge bg-success" th:text="${product.discount + '% OFF'}">25% OFF</span>
+                            <span class="text-success fw-bold">
+                                Save: ₹<span th:text="${#numbers.formatDecimal(product.pricePerUnit - product.finalPrice, 0, 0)}">30,000</span>
+                            </span>
+                        </div>
+                        <small class="text-muted d-block mt-1">Inclusive of all taxes</small>
+                    </div>
+                    
+                    <!-- Key Features -->
+                    <div class="mb-3">
+                        <h5 class="fw-bold"><i class="fas fa-star text-warning"></i> Key Features</h5>
+                        <div class="row g-2">
+                            <div class="col-md-6">
+                                <div class="bg-light p-2 rounded">
+                                    <i class="fas fa-check-circle text-success"></i>
+                                    <small>Premium Build Quality</small>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="bg-light p-2 rounded">
+                                    <i class="fas fa-check-circle text-success"></i>
+                                    <small>Latest Technology</small>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="bg-light p-2 rounded">
+                                    <i class="fas fa-check-circle text-success"></i>
+                                    <small>Fast Performance</small>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="bg-light p-2 rounded">
+                                    <i class="fas fa-check-circle text-success"></i>
+                                    <small>Energy Efficient</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Description -->
+                    <div class="mb-3">
+                        <h5 class="fw-bold"><i class="fas fa-info-circle text-primary"></i> Description</h5>
+                        <p class="text-muted" th:text="${product.productDescription}">
+                            Experience the ultimate in mobile technology with cutting-edge features.
+                        </p>
+                    </div>
+                    
+                    <!-- Specifications -->
+					<div class="mb-4">
+					    <h5 class="fw-bold mb-3">
+					        <i class="fas fa-clipboard-list text-primary me-2"></i>
+					        Product Specifications
+					    </h5>
+					
+					    <div class="table-responsive">
+					        <table class="table table-bordered align-middle shadow-sm">
+					            <tbody>
+					                <tr>
+					                    <td class="fw-semibold bg-light w-40">
+					                        <i class="fas fa-industry text-muted me-1"></i> Brand
+					                    </td>
+					                    <td th:text="${product.brandName}">Samsung</td>
+					                </tr>
+					
+					                <tr>
+					                    <td class="fw-semibold bg-light">
+					                        <i class="fas fa-tags text-muted me-1"></i> Category
+					                    </td>
+					                    <td th:text="${product.category.categoryName}">Smartphones</td>
+					                </tr>
+					
+					                <tr>
+					                    <td class="fw-semibold bg-light">
+					                        <i class="fas fa-microchip text-muted me-1"></i> Model
+					                    </td>
+					                    <td th:text="${product.productName}">Galaxy S23 Ultra</td>
+					                </tr>
+					
+					                <tr>
+					                    <td class="fw-semibold bg-light">
+					                        <i class="fas fa-warehouse text-muted me-1"></i> Availability
+					                    </td>
+					                    <td>
+					                        <span th:if="${product.status.name() == 'AVAILABLE'}"
+					                              class="text-success fs-6">
+					                            In Stock
+					                            <span class="fw-normal">
+					                                ( <span th:text="${product.quantityAvailable}">50</span> units )
+					                            </span>
+					                        </span>
+					
+					                        <span th:if="${product.status.name() == 'OUT_OF_STOCK'}"
+					                              class="badge bg-danger fs-6">
+					                            Out of Stock
+					                        </span>
+					                    </td>
+					                </tr>
+					            </tbody>
+					        </table>
+					    </div>
+					</div>
+					                    
+                    <!-- Warranty & Returns -->
+                    <div class="bg-light p-3 rounded">
+                        <h5 class="fw-bold mb-3"><i class="fas fa-shield-alt text-success"></i> Warranty & Returns</h5>
+                        
+                        <div class="row g-2">
+                            <!-- Warranty -->
+                            <div class="col-md-4 mt-3">
+                                <div class="text-center">
+                                    <div class="mb-2">
+                                        <i th:class="${product.warranty ? 'fas fa-check-circle text-success fs-3' : 'fas fa-times-circle text-danger fs-3'}"></i>
+                                    </div>
+                                    <h6 class="small fw-bold" th:text="${product.warranty ? 'Warranty Included' : 'No Warranty'}">Warranty</h6>
+                                    <p class="small text-muted mb-0" th:if="${product.warranty}">
+                                        <span th:text="${product.warrantyDuration}">1</span>
+                                        <span th:text="${product.warrantyUnit}">Year</span>
+                                    </p>
+                                    <p class="small text-muted mb-0" th:if="${!product.warranty}">Not available</p>
+                                </div>
+                            </div>
+                            
+                            <!-- Returns -->
+                            <div class="col-md-4 mt-3">
+                                <div class="text-center">
+                                    <div class="mb-2">
+                                        <i th:class="${product.returnAvailable ? 'fas fa-check-circle text-success fs-3' : 'fas fa-times-circle text-danger fs-3'}"></i>
+                                    </div>
+                                    <h6 class="small fw-bold" th:text="${product.returnAvailable ? 'Returns Accepted' : 'No Returns'}">Returns</h6>
+                                    <p class="small text-muted mb-0" th:if="${product.returnAvailable}">
+                                        <span th:text="${product.returnDays}">7</span>-day policy
+                                    </p>
+                                    <p class="small text-muted mb-0" th:if="${!product.returnAvailable}">Not allowed</p>
+                                </div>
+                            </div>
+                            
+                            <!-- Cancellation -->
+                            <div class="col-md-4 mt-3">
+                                <div class="text-center">
+                                    <div class="mb-2">
+                                        <i th:class="${product.cancellationAllowed ? 'fas fa-check-circle text-success fs-3' : 'fas fa-times-circle text-danger fs-3'}"></i>
+                                    </div>
+                                    <h6 class="small fw-bold" th:text="${product.cancellationAllowed ? 'Cancellation Allowed' : 'No Cancellation'}">Cancellation</h6>
+                                    <p class="small text-muted mb-0" th:if="${product.cancellationAllowed}">Before dispatch</p>
+                                    <p class="small text-muted mb-0" th:if="${!product.cancellationAllowed}">Not allowed</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Warranty Terms & Return Conditions Details -->
+                        <div class="mt-3 pt-3 border-top" th:if="${product.warrantyTerms != null || product.returnConditions != null}">
+                            <!-- Warranty Terms -->
+                            <div th:if="${product.warrantyTerms != null && !product.warrantyTerms.isEmpty()}" class="mb-3">
+                                <h6 class="fw-bold text-dark mb-2">
+                                    <i class="fas fa-file-contract text-primary"></i> Warranty Terms & Conditions
+                                </h6>
+                                <p class="small text-muted mb-0" th:text="${product.warrantyTerms}">
+                                    Standard manufacturer warranty terms and conditions apply. Warranty covers manufacturing defects only.
+                                </p>
+                            </div>
+                            
+                            <!-- Return Conditions -->
+                            <div th:if="${product.returnConditions != null && !product.returnConditions.isEmpty()}">
+                                <h6 class="fw-bold text-dark mb-2">
+                                    <i class="fas fa-undo-alt text-info"></i> Return Policy Details
+                                </h6>
+                                <p class="small text-muted mb-0" th:text="${product.returnConditions}">
+                                    Product must be unused, in original packaging with all tags and accessories intact.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                </div>
+            </div>
+        </div>
+        
+        <!-- Delivery & Seller Column -->
+        <div class="col-lg-3">
+            <div class="card shadow-sm pdp-sticky-card mb-3">
+                <div class="card-body">
+                    <!-- Delivery Info -->
+                    <h5 class="fw-bold mb-3"><i class="fas fa-shipping-fast text-primary"></i> Delivery</h5>
+                    
+                    <div class="bg-light border-start border-primary border-4 p-3 rounded mb-3">
+                        <h6 class="fw-bold">
+                            <i class="fas fa-clock text-primary"></i>
+                            <span th:text="${product.minDeliveryDays}">3</span>-<span th:text="${product.maxDeliveryDays}">5</span> days
+                        </h6>
+                        <small class="text-muted">Expected by <strong id="pdpDeliveryDate">Feb 15-17</strong></small>
+                    </div>
+                    
+                    <div class="mb-2">
+                        <!-- Free Shipping -->
+                        <div th:if="${product.shippingType != null && product.shippingType.equalsIgnoreCase('Free')}" 
+                             class="alert alert-success py-2 mb-2">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <small><i class="fas fa-shipping-fast"></i> <strong>FREE Shipping</strong></small>
+                                <small class="badge bg-success">₹0</small>
+                            </div>
+                        </div>
+                        
+                        <!-- Paid Shipping -->
+                        <div th:if="${product.shippingType != null && product.shippingType.equalsIgnoreCase('Paid')}" 
+                             class="alert alert-info py-2 mb-2">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <small><i class="fas fa-truck"></i> <strong>Standard Shipping</strong></small>
+                                <small class="badge bg-primary">₹<span th:text="${product.shippingCharge}">50</span></small>
+                            </div>
+                        </div>
+                        
+                        <!-- Express Shipping -->
+                        <div th:if="${product.shippingType != null && product.shippingType.equalsIgnoreCase('Express')}" 
+                             class="alert alert-warning py-2 mb-2">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <small><i class="fas fa-rocket"></i> <strong>Express Shipping</strong></small>
+                                <small class="badge bg-warning text-dark">₹<span th:text="${product.shippingCharge}">100</span></small>
+                            </div>
+                        </div>
+                        
+                        <!-- Default/Fallback -->
+                        <div th:if="${product.shippingType == null}" 
+                             class="bg-light p-2 rounded mb-2">
+                            <div class="d-flex justify-content-between">
+                                <small class="text-muted">Shipping</small>
+                                <small class="fw-bold">Standard</small>
+                            </div>
+                        </div>
+                        
+                        <div th:if="${product.codAvailable}" class="alert alert-success py-2 mb-2">
+                            <small><i class="fas fa-money-bill-wave"></i> Cash on Delivery Available</small>
+                        </div>
+                        
+                        <div th:if="${!product.codAvailable}" class="alert alert-warning py-2 mb-2">
+                            <small><i class="fas fa-times-circle"></i> COD not available</small>
+                        </div>
+                    </div>
+                    
+                    <hr>
+                    
+                    <!-- Seller Info -->
+                    <h5 class="fw-bold mb-3"><i class="fas fa-store text-info"></i> Seller</h5>
+                    
+                    <div class="bg-light p-3 rounded">
+                        <h6 class="fw-bold mb-1" th:text="${product.seller.name}">TechWorld Electronics</h6>
+                        <div class="mb-2">
+                            <span class="text-warning">★★★★☆</span>
+                            <small class="text-muted">(4.3/5)</small>
+                        </div>
+                        
+                        <div class="small">
+                            <div class="d-flex justify-content-between mb-1">
+                                <span class="text-muted">Products</span>
+                                <span class="fw-bold">250+</span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-1">
+                                <span class="text-muted">Since</span>
+                                <span class="fw-bold">2020</span>
+                            </div>
+                            <div class="d-flex justify-content-between">
+                                <span class="text-muted">Response</span>
+                                <span class="fw-bold">< 2 hrs</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <hr>
+                    
+                    <!-- Trust Badges -->
+                    <h6 class="fw-bold mb-2"><i class="fas fa-certificate text-warning"></i> Why Buy</h6>
+                    <div class="row g-2">
+                        <div class="col-6">
+                            <div class="bg-light p-2 rounded text-center">
+                                <i class="fas fa-shield-alt text-success"></i>
+                                <small class="d-block">Secure</small>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="bg-light p-2 rounded text-center">
+                                <i class="fas fa-check-circle text-success"></i>
+                                <small class="d-block">Verified</small>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="bg-light p-2 rounded text-center">
+                                <i class="fas fa-truck text-success"></i>
+                                <small class="d-block">Fast Ship</small>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="bg-light p-2 rounded text-center">
+                                <i class="fas fa-headset text-success"></i>
+                                <small class="d-block">24/7 Help</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+    </div>
+    
+    <!-- Additional Info Tabs -->
+    <div class="card shadow-sm mt-3">
+        <div class="card-body">
+            <ul class="nav nav-tabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#pdpReviews" type="button">
+                        Customer Reviews
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" data-bs-toggle="tab" data-bs-target="#pdpFaq" type="button">
+                        FAQ
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" data-bs-toggle="tab" data-bs-target="#pdpSupport" type="button">
+                        Support
+                    </button>
+                </li>
+            </ul>
+            
+            <div class="tab-content pt-3">
+                <!-- Reviews Tab -->
+                <div class="tab-pane fade show active" id="pdpReviews">
+                    <h5 class="mb-3">Customer Reviews & Ratings</h5>
+                    <div class="text-center py-5 text-muted">
+                        <i class="fas fa-star fs-1 text-warning mb-3"></i>
+                        <p>Be the first to review this product!</p>
+                        <button class="btn btn-primary">Write a Review</button>
+                    </div>
+                </div>
+                
+                <!-- FAQ Tab -->
+                <div class="tab-pane fade" id="pdpFaq">
+                    <h5 class="mb-3">Frequently Asked Questions</h5>
+                    
+                    <div class="accordion" id="pdpFaqAccordion">
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#faq1">
+                                    Is this product genuine?
+                                </button>
+                            </h2>
+                            <div id="faq1" class="accordion-collapse collapse show" data-bs-parent="#pdpFaqAccordion">
+                                <div class="accordion-body">
+                                    Yes, all products on TechBazaar are 100% genuine and sourced from authorized distributors.
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq2">
+                                    What is the return policy?
+                                </button>
+                            </h2>
+                            <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#pdpFaqAccordion">
+                                <div class="accordion-body">
+                                    <span th:if="${product.returnAvailable}">
+                                        You can return within <span th:text="${product.returnDays}">7</span> days. Product must be unused.
+                                    </span>
+                                    <span th:if="${!product.returnAvailable}">
+                                        This product is not eligible for returns.
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq3">
+                                    How long is delivery?
+                                </button>
+                            </h2>
+                            <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#pdpFaqAccordion">
+                                <div class="accordion-body">
+                                    Delivery within <span th:text="${product.minDeliveryDays}">3</span>-<span th:text="${product.maxDeliveryDays}">5</span> business days.
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq4">
+                                    Is installation available?
+                                </button>
+                            </h2>
+                            <div id="faq4" class="accordion-collapse collapse" data-bs-parent="#pdpFaqAccordion">
+                                <div class="accordion-body">
+                                    Installation may be available for select products. Contact support for details.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Support Tab -->
+                <div class="tab-pane fade" id="pdpSupport">
+                    <h5 class="mb-3">Customer Support</h5>
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <div class="card text-center bg-light">
+                                <div class="card-body">
+                                    <i class="fas fa-phone-alt fs-2 text-primary mb-2"></i>
+                                    <h6>Call Us</h6>
+                                    <p class="mb-0">1800-123-4567</p>
+                                    <small class="text-muted">Mon-Sat, 9AM-6PM</small>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-4">
+                            <div class="card text-center bg-light">
+                                <div class="card-body">
+                                    <i class="fas fa-envelope fs-2 text-primary mb-2"></i>
+                                    <h6>Email Us</h6>
+                                    <p class="mb-0">support@techbazaar.com</p>
+                                    <small class="text-muted">Response in 24 hrs</small>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-4">
+                            <div class="card text-center bg-light">
+                                <div class="card-body">
+                                    <i class="fas fa-comments fs-2 text-primary mb-2"></i>
+                                    <h6>Live Chat</h6>
+                                    <button class="btn btn-sm btn-primary mt-2">Start Chat</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+</div>
+
+<!-- Mobile Sticky Footer -->
+<div class="pdp-mobile-footer">
+    <div class="row g-2">
+        <div class="col-6">
+            <button class="btn btn-outline-danger w-100" 
+                    th:onclick="addToCart([[${product.id}]])"
+                    th:disabled="${product.status.name()=='OUT_OF_STOCK'}">
+                <i class="fas fa-shopping-cart"></i> Add to Cart
+            </button>
+        </div>
+        <div class="col-6">
+            <button th:onclick="buyNow([[${product.id}]])" class="btn btn-warning w-100"
+                    th:disabled="${product.status.name()=='OUT_OF_STOCK'}">
+                <i class="fas fa-bolt"></i> Buy Now
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+// Add to Cart
+function addToCart(productId) {
+    fetch('/product/addToCart/' + productId, { method: 'POST' })
+        .then(res => res.json())
+        .then(data => {
+            alert(data.message);
+            if (document.getElementById("cartItemCount")) {
+                document.getElementById("cartItemCount").innerText = data.count;
+            }
+        })
+        .catch(err => console.log(err));
+}
+
+//BuyNow
+function buyNow(productId) {
+    window.location.href = "/checkout?productId=" + productId + "&qty=1";
+}
+
+
+// Change Image
+function changePdpImage(thumbnail, imageSrc) {
+    document.getElementById('pdpMainImage').src = imageSrc;
+    document.querySelectorAll('.pdp-thumbnail').forEach(t => t.classList.remove('active'));
+    thumbnail.classList.add('active');
+}
+
+// Calculate Delivery Date
+function calculatePdpDeliveryDate() {
+    const minDays = parseInt('[[${product.minDeliveryDays}]]') || 3;
+    const maxDays = parseInt('[[${product.maxDeliveryDays}]]') || 5;
+    
+    const today = new Date();
+    const minDate = new Date(today.setDate(today.getDate() + minDays));
+    const maxDate = new Date(today.setDate(today.getDate() + maxDays - minDays));
+    
+    const options = { month: 'short', day: 'numeric' };
+    const minStr = minDate.toLocaleDateString('en-US', options);
+    const maxStr = maxDate.toLocaleDateString('en-US', options);
+    
+    const elem = document.getElementById('pdpDeliveryDate');
+    if (elem) elem.textContent = minStr + ' - ' + maxStr;
+}
+
+// Init
+document.addEventListener('DOMContentLoaded', calculatePdpDeliveryDate);
+</script>
+
+</main>
+</body>
+</html>

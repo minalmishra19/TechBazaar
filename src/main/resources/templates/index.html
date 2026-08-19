@@ -1,0 +1,997 @@
+<html th:replace="~{base::layout(~{::main})}">
+<body>
+<main class="row">
+
+<!-- Bootstrap 5 CDN -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Clash+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+/* ═══ CUSTOM DESIGN TOKENS ONLY ═══ */
+:root {
+  --ink:    #111318;
+  --ink-2:  #1a1e28;
+  --ink-3:  #22273a;
+  --amber:  #f59e0b;
+  --amber2: #fbbf24;
+  --slate:  #8892aa;
+  --green:  #10b981;
+  --red:    #ef4444;
+  --blue:   #3b82f6;
+}
+
+.main-search-box{
+	margin-bottom: -16px;
+}
+body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--ink); color: #fff; }
+
+/* Typography */
+.font-display { font-family: 'Clash Display', sans-serif; }
+.text-amber  { color: var(--amber) !important; }
+.text-slate  { color: var(--slate) !important; }
+.text-ink    { color: var(--ink) !important; }
+
+/* Backgrounds */
+.bg-ink   { background: var(--ink); }
+.bg-ink-2 { background: var(--ink-2); }
+.bg-ink-3 { background: var(--ink-3); }
+.bg-amber-grad { background: linear-gradient(145deg, var(--amber), var(--amber2)); }
+
+/* Borders */
+.border-dark-subtle { border-color: rgba(255,255,255,0.07) !important; }
+.border-amber       { border-color: rgba(245,158,11,0.25) !important; }
+.border-light-soft  { border-color: #e5e7eb !important; }
+
+/* ── Category strip ── */
+.cat-strip { overflow-x: auto; scrollbar-width: none; white-space: nowrap; }
+.cat-strip::-webkit-scrollbar { display: none; }
+.cat-link {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 11px 16px; color: var(--slate); text-decoration: none;
+  font-size: 13px; font-weight: 500; border-bottom: 2px solid transparent;
+  transition: all .2s;
+}
+.cat-link:hover, .cat-link.active { color: var(--amber); border-bottom-color: var(--amber); }
+
+/* ── Hero ── */
+.hero-main {
+  border-radius: 20px; overflow: hidden; min-height: 400px;
+  background: linear-gradient(130deg, #0d1117 0%, #111927 50%, #0a1f3a 100%);
+  position: relative;
+}
+.hero-mesh {
+  position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse 60% 80% at 78% 50%, rgba(245,158,11,0.13), transparent 55%),
+              radial-gradient(circle at 5% 85%, rgba(59,130,246,0.07), transparent 40%);
+}
+.hero-dots {
+  position: absolute; inset: 0; pointer-events: none;
+  background-image: radial-gradient(rgba(255,255,255,0.055) 1px, transparent 1px);
+  background-size: 26px 26px;
+  mask-image: linear-gradient(to right, transparent, black 20%, black 80%, transparent);
+}
+.hero-emoji {
+  position: absolute; right: 40px; top: 50%; transform: translateY(-50%);
+  font-size: 120px; line-height: 1;
+  filter: drop-shadow(0 14px 48px rgba(245,158,11,0.28));
+  animation: bob 5s ease-in-out infinite; user-select: none;
+}
+@keyframes bob { 0%,100%{transform:translateY(-50%);} 50%{transform:translateY(calc(-50% - 14px));} }
+
+.hero-tag {
+  display: inline-flex; align-items: center; gap: 7px;
+  background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.28);
+  color: var(--amber); font-size: 10px; font-weight: 800; letter-spacing: 2px;
+  text-transform: uppercase; padding: 5px 14px; border-radius: 100px;
+}
+.hero-dot { width: 6px; height: 6px; background: var(--amber); border-radius: 50%; animation: blink 1.8s infinite; }
+@keyframes blink { 0%,100%{opacity:1;} 50%{opacity:0.3;} }
+
+.kpi-num { font-family: 'Clash Display', sans-serif; font-size: 24px; font-weight: 700; color: var(--amber); line-height: 1; display: block; }
+.kpi-label { font-size: 11px; color: var(--slate); }
+
+/* Side cards */
+.side-card {
+  border-radius: 14px; padding: 20px 16px; text-decoration: none; color: #fff;
+  display: flex; flex-direction: column; justify-content: flex-end;
+  position: relative; overflow: hidden; min-height: 115px;
+  transition: transform .3s;
+}
+.side-card:hover { transform: translateY(-3px); }
+.side-card-icon {
+  position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+  font-size: 44px; opacity: 0.6; transition: transform .3s;
+}
+.side-card:hover .side-card-icon { transform: translateY(-50%) scale(1.1) rotate(5deg); }
+.sc1 { background: linear-gradient(140deg,#0d1530,#1a2a55); border: 1px solid rgba(100,120,220,0.2); }
+.sc2 { background: linear-gradient(140deg,#1a0a0a,#3d1010); border: 1px solid rgba(239,68,68,0.2); }
+.sc3 { background: linear-gradient(140deg,#0a1a0d,#0e3018); border: 1px solid rgba(16,185,129,0.2); }
+.side-eyebrow { font-size: 9px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; opacity: 0.5; }
+.side-title { font-family: 'Clash Display', sans-serif; font-size: 16px; font-weight: 700; }
+.side-sub { font-size: 11.5px; color: rgba(255,255,255,0.5); }
+
+/* ── Ticker ── */
+.ticker-bar { background: var(--amber); overflow: hidden; padding: 9px 0; }
+.ticker-track { display: flex; animation: ticker 55s linear infinite; }
+.ticker-item { padding: 0 28px; font-size: 12.5px; font-weight: 700; color: var(--ink); white-space: nowrap; display: flex; align-items: center; gap: 7px; }
+.ticker-item::before { content: '◆'; font-size: 7px; }
+@keyframes ticker { from{transform:translateX(0);} to{transform:translateX(-50%);} }
+
+/* ── Trust items ── */
+.trust-item { border-right: 1px solid rgba(255,255,255,0.07); }
+.trust-item:last-child { border-right: none; }
+@media (max-width: 767px) { .trust-item { border-right: none; border-bottom: 1px solid rgba(255,255,255,0.07); } }
+
+/* ── Category cards ── */
+.cat-card {
+  background: #fff; border: 1.5px solid #e5e7eb; border-radius: 14px;
+  padding: 20px 8px; text-align: center; text-decoration: none; color: var(--ink);
+  display: block; transition: all .28s; position: relative; overflow: hidden;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+}
+.cat-card::after { content:''; position:absolute; bottom:0; left:0; right:0; height:2px; background: linear-gradient(90deg,var(--amber),var(--amber2)); transform:scaleX(0); transform-origin:left; transition:transform .28s; }
+.cat-card:hover { border-color: rgba(245,158,11,0.35); transform: translateY(-4px); box-shadow: 0 10px 26px rgba(0,0,0,0.1); }
+.cat-card:hover::after { transform: scaleX(1); }
+.cat-card .cat-icon { font-size: 36px; display: block; margin-bottom: 8px; }
+.cat-card .cat-name { font-size: 11.5px; font-weight: 700; color: var(--ink); }
+.cat-card .cat-count { font-size: 10px; color: #6b7280; }
+
+/* ── Deal banner ── */
+.deal-banner {
+  background: linear-gradient(135deg,#170608,#2e0d10);
+  border: 1.5px solid rgba(239,68,68,0.22);
+  border-radius: 14px;
+}
+.cd-box {
+  width: 50px; height: 50px; border-radius: 8px;
+  background: rgba(15,15,20,0.85); border: 1.5px solid rgba(239,68,68,0.3);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Clash Display', sans-serif; font-size: 20px; font-weight: 700; color: var(--red);
+}
+.cd-sep { font-size: 22px; color: var(--red); opacity: 0.5; font-weight: 700; padding-bottom: 10px; }
+.cd-label { font-size: 9px; color: var(--slate); text-transform: uppercase; letter-spacing: 1px; }
+@keyframes fire-anim { from{transform:scale(1);} to{transform:scale(1.1) rotate(4deg);} }
+.fire-emoji { animation: fire-anim 1.5s ease-in-out infinite alternate; display: inline-block; }
+
+/* ── Product card ── */
+.prod-card {
+  background: var(--ink-2); border: 1.5px solid rgba(255,255,255,0.07);
+  border-radius: 14px; overflow: hidden; transition: all .3s;
+  display: flex; flex-direction: column; height: 100%;
+}
+.prod-card:hover { border-color: rgba(245,158,11,0.3); transform: translateY(-4px); box-shadow: 0 16px 40px rgba(0,0,0,0.4); }
+.prod-card.light { background: #fff; border-color: #e5e7eb; box-shadow: 0 1px 5px rgba(0,0,0,0.06); }
+.prod-card.light:hover { box-shadow: 0 14px 36px rgba(0,0,0,0.12); border-color: rgba(245,158,11,0.3); }
+
+.prod-img-wrap {
+  height: 170px; display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(145deg, var(--ink-3), #2c3347);
+  font-size: 72px; position: relative; overflow: hidden;
+}
+.prod-card.light .prod-img-wrap { background: linear-gradient(145deg,#f8fafc,#f1f5f9); }
+.prod-emoji { transition: transform .35s; display: block; }
+.prod-card:hover .prod-emoji { transform: scale(1.1) rotate(5deg); }
+
+.wish-btn {
+  position: absolute; top: 8px; right: 8px;
+  width: 28px; height: 28px; border-radius: 50%;
+  background: rgba(17,19,24,0.8); border: 1.5px solid rgba(255,255,255,0.1);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; cursor: pointer;
+  opacity: 0; transform: scale(0.7); transition: all .2s;
+}
+.prod-card:hover .wish-btn { opacity: 1; transform: scale(1); }
+
+.stk { padding: 2px 7px; border-radius: 100px; font-size: 9px; font-weight: 800; text-transform: uppercase; }
+.stk-red { background: var(--red); color:#fff; }
+.stk-green { background: var(--green); color:#fff; }
+.stk-blue { background: var(--blue); color:#fff; }
+.stk-amber { background: var(--amber); color: var(--ink); }
+
+.prod-brand { font-size: 9.5px; font-weight: 800; color: var(--amber); text-transform: uppercase; letter-spacing: 1px; }
+.prod-name { font-size: 12.5px; font-weight: 600; color: #fff; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.prod-card.light .prod-name { color: var(--ink); }
+.prod-card.light .prod-price { color: var(--ink); }
+.prod-card.light .prod-emi { color: #6b7280; }
+.prod-card.light .prod-emi b { color: var(--ink); }
+
+.prod-stars { color: var(--amber); font-size: 11px; letter-spacing: 1px; }
+.prod-rcount { font-size: 10.5px; color: var(--slate); }
+.prod-price { font-family: 'Clash Display', sans-serif; font-size: 17px; font-weight: 700; color: #fff; }
+.prod-mrp { font-size: 11.5px; color: var(--slate); text-decoration: line-through; }
+.prod-saving { font-size: 11px; font-weight: 700; color: var(--green); }
+.prod-emi { font-size: 10.5px; color: var(--slate); }
+.prod-emi b { color: #fff; font-weight: 600; }
+
+.btn-cart {
+  flex: 1; padding: 8px; border-radius: 8px; cursor: pointer; font-size: 11.5px; font-weight: 700;
+  background: rgba(245,158,11,0.1); border: 1.5px solid rgba(245,158,11,0.25); color: var(--amber);
+  font-family: 'Plus Jakarta Sans', sans-serif; transition: background .2s;
+}
+.btn-cart:hover { background: rgba(245,158,11,0.2); }
+.btn-buy {
+  padding: 8px 12px; border-radius: 8px; border: none; cursor: pointer;
+  background: linear-gradient(145deg,var(--amber),var(--amber2)); color: var(--ink);
+  font-size: 11.5px; font-weight: 800; font-family: 'Plus Jakarta Sans', sans-serif;
+  white-space: nowrap; transition: box-shadow .2s;
+}
+.btn-buy:hover { box-shadow: 0 4px 14px rgba(245,158,11,0.4); }
+
+/* ── Promo cards ── */
+.promo-card {
+  border-radius: 14px; padding: 24px; text-decoration: none; color: #fff;
+  position: relative; overflow: hidden; transition: transform .3s; display: block;
+  min-height: 160px;
+}
+.promo-card:hover { transform: translateY(-4px); }
+.promo-card .promo-icon { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); font-size: 56px; opacity: 0.6; transition: transform .3s; }
+.promo-card:hover .promo-icon { transform: translateY(-50%) scale(1.12); }
+.pc1 { background: linear-gradient(140deg,#080d2a,#101a50); border: 1.5px solid rgba(100,120,230,0.2); }
+.pc2 { background: linear-gradient(140deg,#1c0808,#3a0e10); border: 1.5px solid rgba(239,68,68,0.2); }
+.pc3 { background: linear-gradient(140deg,#071a0c,#0d3016); border: 1.5px solid rgba(16,185,129,0.2); }
+
+/* ── Guarantee items ── */
+.guarantee-item { border-right: 1px solid #e5e7eb; }
+.guarantee-item:last-child { border-right: none; }
+@media (max-width: 767px) { .guarantee-item { border-right: none; border-bottom: 1px solid #e5e7eb; } }
+
+/* ── Brand cards ── */
+.brand-card {
+  background: #fff; border: 1.5px solid #e5e7eb; border-radius: 12px;
+  padding: 20px 12px; text-align: center; cursor: pointer;
+  transition: all .28s; box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+}
+.brand-card:hover { border-color: rgba(245,158,11,0.35); transform: translateY(-3px); box-shadow: 0 10px 26px rgba(0,0,0,0.1); }
+.brand-wordmark { font-family: 'Clash Display', sans-serif; font-size: 16px; font-weight: 700; color: #c9cdd8; transition: color .3s; }
+.brand-card:hover .brand-wordmark { color: var(--ink); }
+
+/* ── Sell section ── */
+.sell-stat-card {
+  background: var(--ink-3); border: 1.5px solid rgba(255,255,255,0.07);
+  border-radius: 12px; transition: all .3s;
+}
+.sell-stat-card:hover { border-color: rgba(245,158,11,0.25); transform: translateX(4px); }
+.sell-step-card {
+  background: var(--ink-3); border: 1.5px solid rgba(255,255,255,0.07);
+  border-radius: 12px; transition: border-color .3s;
+}
+.sell-step-card:hover { border-color: rgba(245,158,11,0.25); }
+.step-num { font-family: 'Clash Display', sans-serif; font-size: 24px; font-weight: 700; color: var(--amber); }
+
+/* ── Reviews ── */
+.review-card {
+  background: #fff; border: 1.5px solid #e5e7eb; border-radius: 14px;
+  box-shadow: 0 1px 5px rgba(0,0,0,0.05); transition: all .28s;
+}
+.review-card:hover { border-color: rgba(245,158,11,0.35); transform: translateY(-3px); box-shadow: 0 12px 28px rgba(0,0,0,0.1); }
+.rev-avatar { width: 38px; height: 38px; border-radius: 50%; background: #f3f4f6; border: 1.5px solid #e5e7eb; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+
+/* ── App section ── */
+.app-btn {
+  display: flex; align-items: center; gap: 10px; text-decoration: none; color: #fff;
+  background: var(--ink-3); border: 1.5px solid rgba(255,255,255,0.1);
+  padding: 10px 18px; border-radius: 10px; transition: all .3s;
+}
+.app-btn:hover { border-color: rgba(245,158,11,0.3); color: #fff; background: rgba(245,158,11,0.08); }
+.phone-mock {
+  width: 200px; height: 400px; border-radius: 34px; margin: 0 auto;
+  background: linear-gradient(180deg, var(--ink-3), var(--ink-2));
+  border: 2px solid rgba(255,255,255,0.1);
+  display: flex; align-items: center; justify-content: center; font-size: 68px;
+  box-shadow: 0 28px 70px rgba(0,0,0,0.55); position: relative;
+}
+.phone-mock::before { content:''; position:absolute; top:14px; left:50%; transform:translateX(-50%); width:56px; height:4px; background:rgba(255,255,255,0.11); border-radius:3px; }
+
+/* ── Newsletter ── */
+.nl-section { background: rgba(245,158,11,0.04); border-top: 1px solid rgba(245,158,11,0.1); border-bottom: 1px solid rgba(245,158,11,0.1); }
+.nl-input { outline: none; background: #fff; color: var(--ink); border: none; font-family: 'Plus Jakarta Sans', sans-serif; }
+.nl-input::placeholder { color: #9ca3af; }
+.nl-input:focus { box-shadow: none; }
+
+/* ── Section headers ── */
+.section-tag { font-size: 10.5px; font-weight: 800; letter-spacing: 3px; text-transform: uppercase; color: var(--amber); display: block; margin-bottom: 5px; }
+.section-h { font-family: 'Clash Display', sans-serif; font-size: clamp(20px, 2.4vw, 30px); font-weight: 700; letter-spacing: -0.6px; line-height: 1.15; }
+.section-h em { font-style: italic; color: var(--amber); }
+.section-h.dark { color: var(--ink); }
+
+.see-all-btn { font-size: 12.5px; font-weight: 700; color: var(--amber); text-decoration: none; border: 1.5px solid rgba(245,158,11,0.28); padding: 7px 16px; border-radius: 8px; transition: all .25s; white-space: nowrap; }
+.see-all-btn:hover { background: rgba(245,158,11,0.08); color: var(--amber); }
+
+/* ── Pill badges ── */
+.pill { display: inline-block; padding: 3px 10px; border-radius: 100px; font-size: 10.5px; font-weight: 700; }
+.pill-amber { background: var(--amber); color: var(--ink); }
+.pill-green { background: var(--green); color: #fff; }
+.pill-red   { background: var(--red); color: #fff; }
+
+/* ── Misc ── */
+.app-feat { font-size: 13px; font-weight: 500; }
+.app-feat::before { content: '✓'; color: var(--green); font-weight: 900; margin-right: 6px; }
+</style>
+
+<!-- ══════════════════════════════════
+     CATEGORY NAV STRIP (dark)
+══════════════════════════════════ -->
+<div class="bg-ink-2 border-bottom border-dark-subtle">
+  <div class="cat-strip">
+    <a href="#" class="cat-link active">❄️ Air Conditioners</a>
+    <a href="#" class="cat-link">🧊 Refrigerators</a>
+    <a href="#" class="cat-link">📺 Televisions</a>
+    <a href="#" class="cat-link">📱 Mobiles</a>
+    <a href="#" class="cat-link">🌀 Air Coolers</a>
+    <a href="#" class="cat-link">💨 Fans</a>
+    <a href="#" class="cat-link">🫧 Washing Machines</a>
+    <a href="#" class="cat-link">💻 Laptops</a>
+    <a href="#" class="cat-link">🎧 Audio</a>
+    <a href="#" class="cat-link">📷 Cameras</a>
+    <a href="#" class="cat-link">⌚ Smartwatches</a>
+    <a href="#" class="cat-link">🔌 Accessories</a>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     HERO (dark)
+══════════════════════════════════ -->
+<section class="bg-ink py-4">
+  <div class="container-xl px-3">
+    <div class="row g-3">
+
+      <!-- Main hero banner -->
+      <div class="col-12 col-lg-9">
+        <div class="hero-main p-4 p-md-5">
+          <div class="hero-mesh"></div>
+          <div class="hero-dots"></div>
+          <div class="position-relative" style="z-index:2;">
+            <div class="hero-tag mb-3">
+              <span class="hero-dot"></span>Summer Mega Sale 2025
+            </div>
+            <h1 class="font-display fw-bold text-white mb-3" style="font-size:clamp(28px,3.5vw,52px);line-height:1.07;letter-spacing:-1.5px;">
+              Beat the Heat.<br>
+              Shop India's Best<br>
+              <span class="text-amber fst-italic">ACs &amp; Coolers.</span>
+            </h1>
+            <p class="text-slate mb-4" style="max-width:420px;font-size:15px;line-height:1.75;">
+              Up to 48% off on Split ACs, Window ACs, Desert Coolers &amp; Tower Fans. Free professional installation on orders above ₹25,000.
+            </p>
+            <div class="d-flex gap-2 flex-wrap mb-4">
+              <a href="#" class="btn text-ink fw-bold px-4 py-2 bg-amber-grad" style="border-radius:10px;font-size:14px;">🔥 Shop Summer Sale</a>
+              <a href="#" class="btn text-white fw-semibold px-4 py-2" style="border:1.5px solid rgba(255,255,255,0.2);border-radius:10px;font-size:14px;">See All Offers →</a>
+            </div>
+            <div class="d-flex gap-4 flex-wrap">
+              <div><span class="kpi-num">48%</span><span class="kpi-label d-block">Max Discount</span></div>
+              <div><span class="kpi-num">FREE</span><span class="kpi-label d-block">Installation</span></div>
+              <div><span class="kpi-num">2M+</span><span class="kpi-label d-block">Happy Buyers</span></div>
+              <div><span class="kpi-num">500+</span><span class="kpi-label d-block">Cities</span></div>
+            </div>
+          </div>
+          <div class="hero-emoji d-none d-lg-block">❄️</div>
+        </div>
+      </div>
+
+      <!-- Side cards -->
+      <div class="col-12 col-lg-3">
+        <div class="d-flex flex-row flex-lg-column gap-3 h-100">
+          <a href="#" class="side-card sc1 flex-fill">
+            <span class="side-card-icon">📺</span>
+            <div class="side-eyebrow mb-1">New Launch</div>
+            <div class="side-title">4K Smart TVs</div>
+            <div class="side-sub">OLED &amp; QLED from ₹18,999</div>
+            <span class="pill pill-amber mt-2">Up to 38% Off</span>
+          </a>
+          <a href="#" class="side-card sc2 flex-fill">
+            <span class="side-card-icon">📱</span>
+            <div class="side-eyebrow mb-1">Flash Sale</div>
+            <div class="side-title">Smartphones</div>
+            <div class="side-sub">Samsung, Apple, OnePlus</div>
+            <span class="pill pill-green mt-2">No-Cost EMI</span>
+          </a>
+          <a href="#" class="side-card sc3 flex-fill">
+            <span class="side-card-icon">🧊</span>
+            <div class="side-eyebrow mb-1">Exchange Offer</div>
+            <div class="side-title">Double Door Fridges</div>
+            <div class="side-sub">Frost-free from ₹22,499</div>
+            <span class="pill pill-red mt-2">₹8,000 Off on Exchange</span>
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     TRUST ROW (dark)
+══════════════════════════════════ -->
+<div class="bg-ink-2 border-top border-bottom border-dark-subtle py-2">
+  <div class="container-xl px-3">
+    <div class="row g-0">
+      <div class="col-6 col-md-3 trust-item p-3 d-flex align-items-center gap-2">
+        <span style="font-size:22px;">🚚</span>
+        <div><div class="fw-bold" style="font-size:12.5px;">Free Delivery</div><div class="text-slate" style="font-size:11px;">On orders above ₹999</div></div>
+      </div>
+      <div class="col-6 col-md-3 trust-item p-3 d-flex align-items-center gap-2">
+        <span style="font-size:22px;">🔄</span>
+        <div><div class="fw-bold" style="font-size:12.5px;">7-Day Returns</div><div class="text-slate" style="font-size:11px;">No-questions-asked</div></div>
+      </div>
+      <div class="col-6 col-md-3 trust-item p-3 d-flex align-items-center gap-2">
+        <span style="font-size:22px;">✅</span>
+        <div><div class="fw-bold" style="font-size:12.5px;">100% Genuine</div><div class="text-slate" style="font-size:11px;">8,000+ verified sellers</div></div>
+      </div>
+      <div class="col-6 col-md-3 trust-item p-3 d-flex align-items-center gap-2">
+        <span style="font-size:22px;">💳</span>
+        <div><div class="fw-bold" style="font-size:12.5px;">No-Cost EMI</div><div class="text-slate" style="font-size:11px;">On major bank cards</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     TICKER (amber)
+══════════════════════════════════ -->
+<div class="ticker-bar">
+  <div class="ticker-track">
+    <span class="ticker-item">Samsung 1.5T 5★ Split AC — ₹34,499 (Save ₹28,000)</span>
+    <span class="ticker-item">LG 43" 4K Smart TV — ₹28,999 (Save ₹18,000)</span>
+    <span class="ticker-item">Whirlpool 265L Frost-Free Fridge — ₹24,899 (28% Off)</span>
+    <span class="ticker-item">OnePlus 12 5G 16GB — ₹54,999 No-Cost EMI</span>
+    <span class="ticker-item">Voltas 1.5T Window AC — ₹19,999 + Free Installation</span>
+    <span class="ticker-item">Sony WH-1000XM5 Headphones — ₹24,990 (35% Off)</span>
+    <span class="ticker-item">Apple MacBook Air M3 — ₹1,14,900</span>
+    <span class="ticker-item">Crompton BLDC Fan with Remote — ₹4,299 (28% Off)</span>
+    <span class="ticker-item">Samsung 1.5T 5★ Split AC — ₹34,499 (Save ₹28,000)</span>
+    <span class="ticker-item">LG 43" 4K Smart TV — ₹28,999 (Save ₹18,000)</span>
+    <span class="ticker-item">Whirlpool 265L Frost-Free Fridge — ₹24,899 (28% Off)</span>
+    <span class="ticker-item">OnePlus 12 5G 16GB — ₹54,999 No-Cost EMI</span>
+    <span class="ticker-item">Voltas 1.5T Window AC — ₹19,999 + Free Installation</span>
+    <span class="ticker-item">Sony WH-1000XM5 Headphones — ₹24,990 (35% Off)</span>
+    <span class="ticker-item">Apple MacBook Air M3 — ₹1,14,900</span>
+    <span class="ticker-item">Crompton BLDC Fan with Remote — ₹4,299 (28% Off)</span>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     [WHITE] SHOP BY CATEGORY
+══════════════════════════════════ -->
+<section class="bg-white py-5">
+  <div class="container-xl px-3">
+    <div class="d-flex justify-content-between align-items-end mb-4">
+      <div><span class="section-tag">Browse</span><h2 class="section-h dark">Shop by <em>Category</em></h2></div>
+      <a href="#" class="see-all-btn">All Categories →</a>
+    </div>
+    <div class="row g-2 row-cols-4 row-cols-sm-4 row-cols-md-6 row-cols-lg-8">
+      <div class="col"><a href="#" class="cat-card"><span class="cat-icon">❄️</span><div class="cat-name">Air Conditioners</div><div class="cat-count">3,200+</div></a></div>
+      <div class="col"><a href="#" class="cat-card"><span class="cat-icon">🧊</span><div class="cat-name">Refrigerators</div><div class="cat-count">2,800+</div></a></div>
+      <div class="col"><a href="#" class="cat-card"><span class="cat-icon">📺</span><div class="cat-name">Televisions</div><div class="cat-count">4,100+</div></a></div>
+      <div class="col"><a href="#" class="cat-card"><span class="cat-icon">📱</span><div class="cat-name">Mobile Phones</div><div class="cat-count">6,500+</div></a></div>
+      <div class="col"><a href="#" class="cat-card"><span class="cat-icon">🌀</span><div class="cat-name">Air Coolers</div><div class="cat-count">1,400+</div></a></div>
+      <div class="col"><a href="#" class="cat-card"><span class="cat-icon">💨</span><div class="cat-name">Fans</div><div class="cat-count">1,900+</div></a></div>
+      <div class="col"><a href="#" class="cat-card"><span class="cat-icon">🫧</span><div class="cat-name">Washing Machines</div><div class="cat-count">1,700+</div></a></div>
+      <div class="col"><a href="#" class="cat-card"><span class="cat-icon">💻</span><div class="cat-name">Laptops</div><div class="cat-count">3,800+</div></a></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     [CREAM] PROMO BANNERS
+══════════════════════════════════ -->
+<section style="background:#f3f4f6;" class="pb-5">
+  <div class="container-xl px-3">
+    <div class="row g-3">
+      <div class="col-12 col-md-4">
+        <a href="#" class="promo-card pc1">
+          <span class="promo-icon">💻</span>
+          <div style="font-size:10px;font-weight:800;letter-spacing:2px;text-transform:uppercase;opacity:.5;" class="mb-1">Work From Home</div>
+          <div class="font-display fw-bold" style="font-size:19px;">Laptops &amp; Monitors</div>
+          <div style="font-size:12.5px;color:rgba(255,255,255,.55);" class="mb-2">Starting ₹29,999 · Up to 15% off</div>
+          <div class="text-amber fw-bold" style="font-size:13px;">Shop Now →</div>
+        </a>
+      </div>
+      <div class="col-12 col-md-4">
+        <a href="#" class="promo-card pc2">
+          <span class="promo-icon">🔧</span>
+          <div style="font-size:10px;font-weight:800;letter-spacing:2px;text-transform:uppercase;opacity:.5;" class="mb-1">Included Free</div>
+          <div class="font-display fw-bold" style="font-size:19px;">AC Installation</div>
+          <div style="font-size:12.5px;color:rgba(255,255,255,.55);" class="mb-2">Free install on orders above ₹25,000</div>
+          <div class="text-amber fw-bold" style="font-size:13px;">Book Now →</div>
+        </a>
+      </div>
+      <div class="col-12 col-md-4">
+        <a href="#" class="promo-card pc3">
+          <span class="promo-icon">♻️</span>
+          <div style="font-size:10px;font-weight:800;letter-spacing:2px;text-transform:uppercase;opacity:.5;" class="mb-1">Save More</div>
+          <div class="font-display fw-bold" style="font-size:19px;">Old for New Exchange</div>
+          <div style="font-size:12.5px;color:rgba(255,255,255,.55);" class="mb-2">Up to ₹15,000 extra off on exchange</div>
+          <div class="text-amber fw-bold" style="font-size:13px;">Check My Value →</div>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     [DARK] DEALS OF THE DAY
+══════════════════════════════════ -->
+<section class="bg-ink py-5">
+  <div class="container-xl px-3">
+
+    <!-- Deal banner -->
+    <div class="deal-banner p-3 p-md-4 mb-4 d-flex align-items-center gap-3 flex-wrap">
+      <span class="fire-emoji" style="font-size:36px;">🔥</span>
+      <div>
+        <div class="font-display fw-bold text-white" style="font-size:20px;">Deals of the <span style="color:var(--red);">Day</span></div>
+        <div class="text-slate" style="font-size:12px;">Lightning deals refreshed every 24 hours</div>
+      </div>
+      <div class="d-none d-md-flex align-items-center gap-2 ms-auto">
+        <div class="text-center"><div class="cd-box" id="tb-cd-h">09</div><div class="cd-label mt-1">Hours</div></div>
+        <span class="cd-sep">:</span>
+        <div class="text-center"><div class="cd-box" id="tb-cd-m">47</div><div class="cd-label mt-1">Mins</div></div>
+        <span class="cd-sep">:</span>
+        <div class="text-center"><div class="cd-box" id="tb-cd-s">31</div><div class="cd-label mt-1">Secs</div></div>
+      </div>
+    </div>
+
+    <div class="row g-3 row-cols-2 row-cols-sm-3 row-cols-md-4 row-cols-xl-5">
+      <!-- AC -->
+      <div class="col">
+        <div class="prod-card h-100">
+          <div class="prod-img-wrap">
+            <div class="position-absolute top-0 start-0 p-2 d-flex gap-1"><span class="stk stk-red">45% Off</span><span class="stk stk-blue">EMI</span></div>
+            <div class="wish-btn">🤍</div>
+            <span class="prod-emoji">❄️</span>
+          </div>
+          <div class="p-3 d-flex flex-column flex-grow-1">
+            <div class="prod-brand mb-1">Samsung</div>
+            <div class="prod-name mb-2">Samsung 1.5 Ton 5★ Inverter Split AC 2024 Wi-Fi</div>
+            <div class="d-flex align-items-center gap-1 mb-2"><span class="prod-stars">★★★★★</span><span class="prod-rcount">4.7 (2,341)</span></div>
+            <div class="d-flex align-items-center gap-2 flex-wrap mb-1"><span class="prod-price">₹34,499</span><span class="prod-mrp">₹62,990</span></div>
+            <div class="prod-saving mb-1">Save ₹28,491</div>
+            <div class="prod-emi mb-3">EMI from <b>₹2,875/mo</b> · Free Install</div>
+            <div class="d-flex gap-2 mt-auto"><button class="btn-cart">+ Cart</button><button class="btn-buy">Buy Now</button></div>
+          </div>
+        </div>
+      </div>
+      <!-- TV -->
+      <div class="col">
+        <div class="prod-card h-100">
+          <div class="prod-img-wrap" style="background:linear-gradient(145deg,#0d1730,#1a2e5a)">
+            <div class="position-absolute top-0 start-0 p-2"><span class="stk stk-amber">Hot Deal</span></div>
+            <div class="wish-btn">🤍</div>
+            <span class="prod-emoji">📺</span>
+          </div>
+          <div class="p-3 d-flex flex-column flex-grow-1">
+            <div class="prod-brand mb-1">LG</div>
+            <div class="prod-name mb-2">LG 43" 4K UHD Smart TV with ThinQ AI &amp; WebOS</div>
+            <div class="d-flex align-items-center gap-1 mb-2"><span class="prod-stars">★★★★½</span><span class="prod-rcount">4.5 (1,876)</span></div>
+            <div class="d-flex align-items-center gap-2 flex-wrap mb-1"><span class="prod-price">₹28,999</span><span class="prod-mrp">₹46,990</span></div>
+            <div class="prod-saving mb-1">38% off</div>
+            <div class="prod-emi mb-3">EMI from <b>₹2,416/mo</b> · COD</div>
+            <div class="d-flex gap-2 mt-auto"><button class="btn-cart">+ Cart</button><button class="btn-buy">Buy Now</button></div>
+          </div>
+        </div>
+      </div>
+      <!-- Mobile -->
+      <div class="col">
+        <div class="prod-card h-100">
+          <div class="prod-img-wrap" style="background:linear-gradient(145deg,#0a1a2e,#0f2844)">
+            <div class="position-absolute top-0 start-0 p-2"><span class="stk stk-red">31% Off</span></div>
+            <div class="wish-btn">🤍</div>
+            <span class="prod-emoji">📱</span>
+          </div>
+          <div class="p-3 d-flex flex-column flex-grow-1">
+            <div class="prod-brand mb-1">OnePlus</div>
+            <div class="prod-name mb-2">OnePlus 12 5G 16GB+512GB Silky Black</div>
+            <div class="d-flex align-items-center gap-1 mb-2"><span class="prod-stars">★★★★★</span><span class="prod-rcount">4.8 (5,291)</span></div>
+            <div class="d-flex align-items-center gap-2 flex-wrap mb-1"><span class="prod-price">₹54,999</span><span class="prod-mrp">₹79,999</span></div>
+            <div class="prod-saving mb-1">Save ₹25,000</div>
+            <div class="prod-emi mb-3">No-Cost EMI from <b>₹4,583/mo</b></div>
+            <div class="d-flex gap-2 mt-auto"><button class="btn-cart">+ Cart</button><button class="btn-buy">Buy Now</button></div>
+          </div>
+        </div>
+      </div>
+      <!-- Fridge -->
+      <div class="col">
+        <div class="prod-card h-100">
+          <div class="prod-img-wrap" style="background:linear-gradient(145deg,#0a1e30,#102a44)">
+            <div class="position-absolute top-0 start-0 p-2"><span class="stk stk-red">28% Off</span></div>
+            <div class="wish-btn">🤍</div>
+            <span class="prod-emoji">🧊</span>
+          </div>
+          <div class="p-3 d-flex flex-column flex-grow-1">
+            <div class="prod-brand mb-1">Whirlpool</div>
+            <div class="prod-name mb-2">Whirlpool 265L Double Door Frost-Free Refrigerator</div>
+            <div class="d-flex align-items-center gap-1 mb-2"><span class="prod-stars">★★★★½</span><span class="prod-rcount">4.4 (3,102)</span></div>
+            <div class="d-flex align-items-center gap-2 flex-wrap mb-1"><span class="prod-price">₹24,899</span><span class="prod-mrp">₹34,490</span></div>
+            <div class="prod-saving mb-1">28% off</div>
+            <div class="prod-emi mb-3">EMI from <b>₹2,074/mo</b> · Exchange</div>
+            <div class="d-flex gap-2 mt-auto"><button class="btn-cart">+ Cart</button><button class="btn-buy">Buy Now</button></div>
+          </div>
+        </div>
+      </div>
+      <!-- Cooler -->
+      <div class="col d-none d-xl-block">
+        <div class="prod-card h-100">
+          <div class="prod-img-wrap" style="background:linear-gradient(145deg,#0a1e18,#102a22)">
+            <div class="position-absolute top-0 start-0 p-2 d-flex gap-1"><span class="stk stk-green">New</span><span class="stk stk-red">22% Off</span></div>
+            <div class="wish-btn">🤍</div>
+            <span class="prod-emoji">🌀</span>
+          </div>
+          <div class="p-3 d-flex flex-column flex-grow-1">
+            <div class="prod-brand mb-1">Symphony</div>
+            <div class="prod-name mb-2">Symphony Diet 50i 50L Wi-Fi Desert Cooler + Remote</div>
+            <div class="d-flex align-items-center gap-1 mb-2"><span class="prod-stars">★★★★</span><span class="prod-rcount">4.2 (891)</span></div>
+            <div class="d-flex align-items-center gap-2 flex-wrap mb-1"><span class="prod-price">₹10,499</span><span class="prod-mrp">₹13,490</span></div>
+            <div class="prod-saving mb-1">Save ₹2,991</div>
+            <div class="prod-emi mb-3">EMI from <b>₹875/mo</b> · Free Delivery</div>
+            <div class="d-flex gap-2 mt-auto"><button class="btn-cart">+ Cart</button><button class="btn-buy">Buy Now</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     [DARK-2] BESTSELLERS
+══════════════════════════════════ -->
+<section class="bg-ink-2 py-5">
+  <div class="container-xl px-3">
+    <div class="d-flex justify-content-between align-items-end mb-4">
+      <div><span class="section-tag">🔥 Trending</span><h2 class="section-h">Bestsellers <em>Right Now</em></h2></div>
+      <a href="#" class="see-all-btn">View All →</a>
+    </div>
+    <div class="row g-3 row-cols-2 row-cols-sm-3 row-cols-md-4 row-cols-xl-5">
+      <div class="col">
+        <div class="prod-card h-100">
+          <div class="prod-img-wrap"><div class="position-absolute top-0 start-0 p-2"><span class="stk stk-amber">Bestseller</span></div><div class="wish-btn">🤍</div><span class="prod-emoji">💨</span></div>
+          <div class="p-3 d-flex flex-column flex-grow-1">
+            <div class="prod-brand mb-1">Crompton</div>
+            <div class="prod-name mb-2">Crompton Aura Prime 1200mm BLDC Ceiling Fan + Remote</div>
+            <div class="d-flex align-items-center gap-1 mb-2"><span class="prod-stars">★★★★★</span><span class="prod-rcount">4.6 (4,210)</span></div>
+            <div class="d-flex align-items-center gap-2 flex-wrap mb-1"><span class="prod-price">₹4,299</span><span class="prod-mrp">₹5,990</span></div>
+            <div class="prod-saving mb-1">28% off</div>
+            <div class="prod-emi mb-3">COD Available · 1yr Warranty</div>
+            <div class="d-flex gap-2 mt-auto"><button class="btn-cart">+ Cart</button><button class="btn-buy">Buy Now</button></div>
+          </div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="prod-card h-100">
+          <div class="prod-img-wrap" style="background:linear-gradient(145deg,#12080a,#240d10)"><div class="position-absolute top-0 start-0 p-2"><span class="stk stk-red">36% Off</span></div><div class="wish-btn">🤍</div><span class="prod-emoji">🎧</span></div>
+          <div class="p-3 d-flex flex-column flex-grow-1">
+            <div class="prod-brand mb-1">Sony</div>
+            <div class="prod-name mb-2">Sony WH-1000XM5 Wireless Noise Cancelling Headphones</div>
+            <div class="d-flex align-items-center gap-1 mb-2"><span class="prod-stars">★★★★★</span><span class="prod-rcount">4.9 (7,840)</span></div>
+            <div class="d-flex align-items-center gap-2 flex-wrap mb-1"><span class="prod-price">₹24,990</span><span class="prod-mrp">₹38,990</span></div>
+            <div class="prod-saving mb-1">Save ₹14,000</div>
+            <div class="prod-emi mb-3">EMI from <b>₹2,082/mo</b></div>
+            <div class="d-flex gap-2 mt-auto"><button class="btn-cart">+ Cart</button><button class="btn-buy">Buy Now</button></div>
+          </div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="prod-card h-100">
+          <div class="prod-img-wrap" style="background:linear-gradient(145deg,#0d0d16,#18182a)"><div class="position-absolute top-0 start-0 p-2"><span class="stk stk-green">New Launch</span></div><div class="wish-btn">🤍</div><span class="prod-emoji">⌚</span></div>
+          <div class="p-3 d-flex flex-column flex-grow-1">
+            <div class="prod-brand mb-1">Apple</div>
+            <div class="prod-name mb-2">Apple Watch Series 9 GPS 45mm Midnight Aluminium</div>
+            <div class="d-flex align-items-center gap-1 mb-2"><span class="prod-stars">★★★★★</span><span class="prod-rcount">4.8 (3,120)</span></div>
+            <div class="d-flex align-items-center gap-2 flex-wrap mb-1"><span class="prod-price">₹41,900</span><span class="prod-mrp">₹44,900</span></div>
+            <div class="prod-saving mb-1">₹3,000 off</div>
+            <div class="prod-emi mb-3">EMI from <b>₹3,491/mo</b></div>
+            <div class="d-flex gap-2 mt-auto"><button class="btn-cart">+ Cart</button><button class="btn-buy">Buy Now</button></div>
+          </div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="prod-card h-100">
+          <div class="prod-img-wrap" style="background:linear-gradient(145deg,#0a1820,#0e2530)"><div class="position-absolute top-0 start-0 p-2"><span class="stk stk-red">40% Off</span></div><div class="wish-btn">🤍</div><span class="prod-emoji">🫧</span></div>
+          <div class="p-3 d-flex flex-column flex-grow-1">
+            <div class="prod-brand mb-1">LG</div>
+            <div class="prod-name mb-2">LG 7kg 5★ Inverter Fully Auto Front Load Washing Machine</div>
+            <div class="d-flex align-items-center gap-1 mb-2"><span class="prod-stars">★★★★½</span><span class="prod-rcount">4.5 (1,650)</span></div>
+            <div class="d-flex align-items-center gap-2 flex-wrap mb-1"><span class="prod-price">₹28,490</span><span class="prod-mrp">₹47,490</span></div>
+            <div class="prod-saving mb-1">Save ₹19,000</div>
+            <div class="prod-emi mb-3">EMI from <b>₹2,374/mo</b></div>
+            <div class="d-flex gap-2 mt-auto"><button class="btn-cart">+ Cart</button><button class="btn-buy">Buy Now</button></div>
+          </div>
+        </div>
+      </div>
+      <div class="col d-none d-xl-block">
+        <div class="prod-card h-100">
+          <div class="prod-img-wrap" style="background:linear-gradient(145deg,#0d1a0a,#162610)"><div class="position-absolute top-0 start-0 p-2"><span class="stk stk-blue">No-Cost EMI</span></div><div class="wish-btn">🤍</div><span class="prod-emoji">📷</span></div>
+          <div class="p-3 d-flex flex-column flex-grow-1">
+            <div class="prod-brand mb-1">Canon</div>
+            <div class="prod-name mb-2">Canon EOS R50 Mirrorless Camera with 18-45mm Lens Kit</div>
+            <div class="d-flex align-items-center gap-1 mb-2"><span class="prod-stars">★★★★½</span><span class="prod-rcount">4.6 (980)</span></div>
+            <div class="d-flex align-items-center gap-2 flex-wrap mb-1"><span class="prod-price">₹62,495</span><span class="prod-mrp">₹74,995</span></div>
+            <div class="prod-saving mb-1">17% off</div>
+            <div class="prod-emi mb-3">EMI from <b>₹5,207/mo</b></div>
+            <div class="d-flex gap-2 mt-auto"><button class="btn-cart">+ Cart</button><button class="btn-buy">Buy Now</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     [WHITE] NEW ARRIVALS
+══════════════════════════════════ -->
+<section class="bg-white py-5">
+  <div class="container-xl px-3">
+    <div class="d-flex justify-content-between align-items-end mb-4">
+      <div><span class="section-tag">Just Landed</span><h2 class="section-h dark">New <em>Arrivals</em></h2></div>
+      <a href="#" class="see-all-btn">See All →</a>
+    </div>
+    <div class="row g-3 row-cols-2 row-cols-md-4">
+      <div class="col">
+        <div class="prod-card light h-100">
+          <div class="prod-img-wrap"><div class="position-absolute top-0 start-0 p-2 d-flex gap-1"><span class="stk stk-green">New</span><span class="stk stk-red">7% Off</span></div><div class="wish-btn">🤍</div><span class="prod-emoji">📱</span></div>
+          <div class="p-3 d-flex flex-column flex-grow-1">
+            <div class="prod-brand mb-1">Samsung</div>
+            <div class="prod-name mb-2">Samsung Galaxy S24 Ultra 5G 12GB+256GB Titanium Black</div>
+            <div class="d-flex align-items-center gap-1 mb-2"><span class="prod-stars">★★★★★</span><span class="prod-rcount" style="color:#6b7280;">4.9 (1,200)</span></div>
+            <div class="d-flex align-items-center gap-2 flex-wrap mb-1"><span class="prod-price" style="color:var(--ink);">₹1,24,999</span><span class="prod-mrp">₹1,34,999</span></div>
+            <div class="prod-emi mb-3" style="color:#6b7280;">No-Cost EMI from <b style="color:var(--ink);">₹10,416/mo</b></div>
+            <div class="d-flex gap-2 mt-auto"><button class="btn-cart">+ Cart</button><button class="btn-buy">Buy Now</button></div>
+          </div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="prod-card light h-100">
+          <div class="prod-img-wrap"><div class="position-absolute top-0 start-0 p-2"><span class="stk stk-green">New</span></div><div class="wish-btn">🤍</div><span class="prod-emoji">💻</span></div>
+          <div class="p-3 d-flex flex-column flex-grow-1">
+            <div class="prod-brand mb-1">Apple</div>
+            <div class="prod-name mb-2">Apple MacBook Air M3 13" 8GB RAM 256GB SSD Midnight</div>
+            <div class="d-flex align-items-center gap-1 mb-2"><span class="prod-stars">★★★★★</span><span class="prod-rcount" style="color:#6b7280;">4.9 (892)</span></div>
+            <div class="d-flex align-items-center gap-2 flex-wrap mb-1"><span class="prod-price" style="color:var(--ink);">₹1,14,900</span><span class="prod-mrp">₹1,19,900</span><span class="prod-saving">₹5,000 off</span></div>
+            <div class="prod-emi mb-3" style="color:#6b7280;">EMI from <b style="color:var(--ink);">₹9,575/mo</b></div>
+            <div class="d-flex gap-2 mt-auto"><button class="btn-cart">+ Cart</button><button class="btn-buy">Buy Now</button></div>
+          </div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="prod-card light h-100">
+          <div class="prod-img-wrap"><div class="position-absolute top-0 start-0 p-2 d-flex gap-1"><span class="stk stk-green">New</span><span class="stk stk-red">15% Off</span></div><div class="wish-btn">🤍</div><span class="prod-emoji">📺</span></div>
+          <div class="p-3 d-flex flex-column flex-grow-1">
+            <div class="prod-brand mb-1">Sony</div>
+            <div class="prod-name mb-2">Sony Bravia 55" OLED 4K Ultra HD Smart Google TV</div>
+            <div class="d-flex align-items-center gap-1 mb-2"><span class="prod-stars">★★★★★</span><span class="prod-rcount" style="color:#6b7280;">4.8 (432)</span></div>
+            <div class="d-flex align-items-center gap-2 flex-wrap mb-1"><span class="prod-price" style="color:var(--ink);">₹1,09,990</span><span class="prod-mrp">₹1,29,990</span><span class="prod-saving">Save ₹20K</span></div>
+            <div class="prod-emi mb-3" style="color:#6b7280;">EMI from <b style="color:var(--ink);">₹9,165/mo</b></div>
+            <div class="d-flex gap-2 mt-auto"><button class="btn-cart">+ Cart</button><button class="btn-buy">Buy Now</button></div>
+          </div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="prod-card light h-100">
+          <div class="prod-img-wrap"><div class="position-absolute top-0 start-0 p-2"><span class="stk stk-green">New</span></div><div class="wish-btn">🤍</div><span class="prod-emoji">❄️</span></div>
+          <div class="p-3 d-flex flex-column flex-grow-1">
+            <div class="prod-brand mb-1">Daikin</div>
+            <div class="prod-name mb-2">Daikin 2 Ton 5★ Wi-Fi Inverter Split AC 2024 Model</div>
+            <div class="d-flex align-items-center gap-1 mb-2"><span class="prod-stars">★★★★½</span><span class="prod-rcount" style="color:#6b7280;">4.6 (678)</span></div>
+            <div class="d-flex align-items-center gap-2 flex-wrap mb-1"><span class="prod-price" style="color:var(--ink);">₹49,990</span><span class="prod-mrp">₹56,990</span><span class="prod-saving">12% off</span></div>
+            <div class="prod-emi mb-3" style="color:#6b7280;">EMI from <b style="color:var(--ink);">₹4,165/mo</b> + Free Install</div>
+            <div class="d-flex gap-2 mt-auto"><button class="btn-cart">+ Cart</button><button class="btn-buy">Buy Now</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     [CREAM] GUARANTEE STRIP
+══════════════════════════════════ -->
+<div class="border-top border-bottom py-4" style="border-color: #e5e7eb !important; background:#f3f4f6;">
+  <div class="container-xl px-3">
+    <div class="row g-0">
+      <div class="col-6 col-md-3 guarantee-item px-3 py-2 d-flex align-items-center gap-3">
+        <span style="font-size:30px;">🔧</span>
+        <div><div class="fw-bold" style="font-size:13px;color:var(--ink);">Free Installation</div><div style="font-size:11.5px;color:#4b5563;">On orders above ₹25,000</div></div>
+      </div>
+      <div class="col-6 col-md-3 guarantee-item px-3 py-2 d-flex align-items-center gap-3">
+        <span style="font-size:30px;">♻️</span>
+        <div><div class="fw-bold" style="font-size:13px;color:var(--ink);">Old for New Exchange</div><div style="font-size:11.5px;color:#4b5563;">Up to ₹15,000 extra off</div></div>
+      </div>
+      <div class="col-6 col-md-3 guarantee-item px-3 py-2 d-flex align-items-center gap-3">
+        <span style="font-size:30px;">🏆</span>
+        <div><div class="fw-bold" style="font-size:13px;color:var(--ink);">Brand Warranty Assured</div><div style="font-size:11.5px;color:#4b5563;">100% genuine products</div></div>
+      </div>
+      <div class="col-6 col-md-3 guarantee-item px-3 py-2 d-flex align-items-center gap-3">
+        <span style="font-size:30px;">🔒</span>
+        <div><div class="fw-bold" style="font-size:13px;color:var(--ink);">Secure Payments</div><div style="font-size:11.5px;color:#4b5563;">UPI · Cards · COD · Net Banking</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     [WHITE] TOP BRANDS
+══════════════════════════════════ -->
+<section class="bg-white py-5">
+  <div class="container-xl px-3">
+    <div class="d-flex justify-content-between align-items-end mb-4">
+      <div><span class="section-tag">Official Stores</span><h2 class="section-h dark">Shop by <em>Brand</em></h2></div>
+      <a href="#" class="see-all-btn">All Brands →</a>
+    </div>
+    <div class="row g-2 row-cols-2 row-cols-sm-3 row-cols-md-4 row-cols-lg-5">
+      <div class="col"><div class="brand-card"><div class="brand-wordmark">SAMSUNG</div><div style="font-size:10.5px;color:#9ca3af;" class="mb-1">Mobiles · TVs · ACs · Fridges</div><div style="font-size:11px;font-weight:700;color:var(--amber);">4,200+ products</div></div></div>
+      <div class="col"><div class="brand-card"><div class="brand-wordmark">LG</div><div style="font-size:10.5px;color:#9ca3af;" class="mb-1">TVs · Washing Machines · ACs</div><div style="font-size:11px;font-weight:700;color:var(--amber);">2,800+ products</div></div></div>
+      <div class="col"><div class="brand-card"><div class="brand-wordmark">VOLTAS</div><div style="font-size:10.5px;color:#9ca3af;" class="mb-1">Air Conditioners · Coolers</div><div style="font-size:11px;font-weight:700;color:var(--amber);">890+ products</div></div></div>
+      <div class="col"><div class="brand-card"><div class="brand-wordmark">APPLE</div><div style="font-size:10.5px;color:#9ca3af;" class="mb-1">iPhones · MacBooks · iPads</div><div style="font-size:11px;font-weight:700;color:var(--amber);">620+ products</div></div></div>
+      <div class="col"><div class="brand-card"><div class="brand-wordmark">SONY</div><div style="font-size:10.5px;color:#9ca3af;" class="mb-1">TVs · Audio · Cameras</div><div style="font-size:11px;font-weight:700;color:var(--amber);">1,400+ products</div></div></div>
+      <div class="col"><div class="brand-card"><div class="brand-wordmark">WHIRLPOOL</div><div style="font-size:10.5px;color:#9ca3af;" class="mb-1">Fridges · Washing Machines</div><div style="font-size:11px;font-weight:700;color:var(--amber);">1,100+ products</div></div></div>
+      <div class="col"><div class="brand-card"><div class="brand-wordmark">ONEPLUS</div><div style="font-size:10.5px;color:#9ca3af;" class="mb-1">Smartphones · TVs · Earbuds</div><div style="font-size:11px;font-weight:700;color:var(--amber);">780+ products</div></div></div>
+      <div class="col"><div class="brand-card"><div class="brand-wordmark">DAIKIN</div><div style="font-size:10.5px;color:#9ca3af;" class="mb-1">Premium Air Conditioners</div><div style="font-size:11px;font-weight:700;color:var(--amber);">420+ products</div></div></div>
+      <div class="col"><div class="brand-card"><div class="brand-wordmark">HAIER</div><div style="font-size:10.5px;color:#9ca3af;" class="mb-1">Fridges · ACs · TVs</div><div style="font-size:11px;font-weight:700;color:var(--amber);">960+ products</div></div></div>
+      <div class="col"><div class="brand-card"><div class="brand-wordmark">CROMPTON</div><div style="font-size:10.5px;color:#9ca3af;" class="mb-1">Fans · Coolers · Appliances</div><div style="font-size:11px;font-weight:700;color:var(--amber);">540+ products</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     [DARK] SELL ON TECHBAZAAR
+══════════════════════════════════ -->
+<section class="bg-ink py-5" style="position:relative;overflow:hidden;">
+  <div style="position:absolute;inset:0;background:radial-gradient(ellipse 50% 80% at 85% 50%,rgba(245,158,11,0.07),transparent);pointer-events:none;"></div>
+  <div class="container-xl px-3 position-relative">
+    <div class="row g-5 align-items-center">
+      <div class="col-12 col-lg-6">
+        <span class="section-tag">For Electronics Sellers</span>
+        <h2 class="section-h text-white mb-3">Grow Your Business with <em>Millions</em> of Buyers</h2>
+        <p class="text-slate mb-4" style="font-size:15px;line-height:1.8;max-width:450px;">
+          Whether you run a shop in Lajpat Rai Market, a warehouse in Surat, or represent a brand — TechBazaar gives your products national reach.
+        </p>
+        <div class="d-flex gap-2 flex-wrap mb-4">
+          <a href="#" class="btn text-ink fw-bold px-4 py-2 bg-amber-grad" style="border-radius:10px;font-size:14px;">🏪 Register as Seller — Free</a>
+          <a href="#" class="btn text-white fw-semibold px-4 py-2" style="border:1.5px solid rgba(255,255,255,0.2);border-radius:10px;font-size:14px;">Learn More →</a>
+        </div>
+        <div class="row g-2">
+          <div class="col-6"><div class="sell-step-card p-3"><div class="step-num">01</div><div class="fw-bold text-white" style="font-size:13.5px;">Register Free</div><div class="text-slate" style="font-size:12px;">Submit GSTIN &amp; docs. Verified in 24hrs.</div></div></div>
+          <div class="col-6"><div class="sell-step-card p-3"><div class="step-num">02</div><div class="fw-bold text-white" style="font-size:13.5px;">List Products</div><div class="text-slate" style="font-size:12px;">Upload inventory with photos &amp; specs.</div></div></div>
+          <div class="col-6"><div class="sell-step-card p-3"><div class="step-num">03</div><div class="fw-bold text-white" style="font-size:13.5px;">Receive Orders</div><div class="text-slate" style="font-size:12px;">Instant alerts. Ship via 20+ partners.</div></div></div>
+          <div class="col-6"><div class="sell-step-card p-3"><div class="step-num">04</div><div class="fw-bold text-white" style="font-size:13.5px;">Get Paid in 7 Days</div><div class="text-slate" style="font-size:12px;">Direct bank transfer. Zero surprises.</div></div></div>
+        </div>
+      </div>
+      <div class="col-12 col-lg-6">
+        <div class="d-flex flex-column gap-3">
+          <div class="sell-stat-card p-4 d-flex align-items-center gap-3"><span style="font-size:30px;">🛒</span><div><div class="font-display fw-bold text-amber" style="font-size:26px;">2M+</div><div class="text-slate" style="font-size:12.5px;">Active buyers on TechBazaar</div></div></div>
+          <div class="sell-stat-card p-4 d-flex align-items-center gap-3"><span style="font-size:30px;">🏪</span><div><div class="font-display fw-bold text-amber" style="font-size:26px;">8,000+</div><div class="text-slate" style="font-size:12.5px;">Verified sellers already growing</div></div></div>
+          <div class="sell-stat-card p-4 d-flex align-items-center gap-3"><span style="font-size:30px;">📦</span><div><div class="font-display fw-bold text-amber" style="font-size:26px;">50K+</div><div class="text-slate" style="font-size:12.5px;">Products live and selling daily</div></div></div>
+          <div class="sell-stat-card p-4 d-flex align-items-center gap-3"><span style="font-size:30px;">💰</span><div><div class="font-display fw-bold text-amber" style="font-size:26px;">₹500Cr+</div><div class="text-slate" style="font-size:12.5px;">Total GMV processed for sellers</div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     [WHITE] CUSTOMER REVIEWS
+══════════════════════════════════ -->
+<section class="bg-white py-5">
+  <div class="container-xl px-3">
+    <div class="mb-4">
+      <span class="section-tag">Real People, Real Reviews</span>
+      <h2 class="section-h dark">What Our <em>Customers</em> Say</h2>
+    </div>
+    <div class="row g-3 row-cols-1 row-cols-sm-2 row-cols-lg-4">
+      <div class="col">
+        <div class="review-card p-4 h-100">
+          <div class="text-amber mb-1" style="font-size:13px;letter-spacing:2px;">★★★★★</div>
+          <span class="d-block mb-3" style="font-size:9.5px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--amber);">Verified Buyer</span>
+          <p class="fst-italic mb-4" style="font-size:13.5px;color:#4b5563;line-height:1.75;">"Ordered a Samsung AC at midnight and it was delivered and fully installed by 5 PM the next day. ₹4,000 cheaper than the local market!"</p>
+          <div class="d-flex align-items-center gap-2 mt-auto">
+            <div class="rev-avatar">👨</div>
+            <div><div class="fw-bold" style="font-size:13.5px;color:var(--ink);">Rahul Sharma</div><div style="font-size:11.5px;color:#9ca3af;">📍 Delhi NCR</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="review-card p-4 h-100">
+          <div class="text-amber mb-1" style="font-size:13px;letter-spacing:2px;">★★★★★</div>
+          <span class="d-block mb-3" style="font-size:9.5px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--amber);">Verified Buyer</span>
+          <p class="fst-italic mb-4" style="font-size:13.5px;color:#4b5563;line-height:1.75;">"My LG TV arrived with a scratch. Raised a return from the app. Got a callback in 20 mins and replacement was at my door in 2 days. 10/10!"</p>
+          <div class="d-flex align-items-center gap-2 mt-auto">
+            <div class="rev-avatar">👩</div>
+            <div><div class="fw-bold" style="font-size:13.5px;color:var(--ink);">Priya Mehta</div><div style="font-size:11.5px;color:#9ca3af;">📍 Mumbai</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="review-card p-4 h-100">
+          <div class="text-amber mb-1" style="font-size:13px;letter-spacing:2px;">★★★★★</div>
+          <span class="d-block mb-3" style="font-size:9.5px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--amber);">Verified Seller</span>
+          <p class="fst-italic mb-4" style="font-size:13.5px;color:#4b5563;line-height:1.75;">"I have a shop in Lajpat Rai Market. Since joining TechBazaar, my online orders are bigger than my physical shop sales every month!"</p>
+          <div class="d-flex align-items-center gap-2 mt-auto">
+            <div class="rev-avatar">🧑</div>
+            <div><div class="fw-bold" style="font-size:13.5px;color:var(--ink);">Rajesh Gupta</div><div style="font-size:11.5px;color:#9ca3af;">📍 Lajpat Rai, Delhi</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="review-card p-4 h-100">
+          <div class="text-amber mb-1" style="font-size:13px;letter-spacing:2px;">★★★★★</div>
+          <span class="d-block mb-3" style="font-size:9.5px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--amber);">Verified Buyer</span>
+          <p class="fst-italic mb-4" style="font-size:13.5px;color:#4b5563;line-height:1.75;">"No-cost EMI on OnePlus 12 made it easy. Product was 100% genuine with all original accessories. Will always choose TechBazaar first!"</p>
+          <div class="d-flex align-items-center gap-2 mt-auto">
+            <div class="rev-avatar">👩‍💻</div>
+            <div><div class="fw-bold" style="font-size:13.5px;color:var(--ink);">Ananya Iyer</div><div style="font-size:11.5px;color:#9ca3af;">📍 Bangalore</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     [DARK] APP DOWNLOAD
+══════════════════════════════════ -->
+<section class="bg-ink py-5">
+  <div class="container-xl px-3">
+    <div class="row g-5 align-items-center">
+      <div class="col-12 col-lg-6">
+        <span class="section-tag">TechBazaar App</span>
+        <h2 class="section-h text-white mb-3">Shop <em>Faster &amp; Smarter</em> on the App</h2>
+        <p class="text-slate mb-4" style="font-size:15px;line-height:1.8;">Over 1 million Indians use the TechBazaar app to discover deals, track deliveries, and shop electronics in seconds.</p>
+        <div class="row g-2 mb-4">
+          <div class="col-6"><span class="app-feat text-white d-block">Exclusive flash deals</span></div>
+          <div class="col-6"><span class="app-feat text-white d-block">Live delivery tracking</span></div>
+          <div class="col-6"><span class="app-feat text-white d-block">One-tap return requests</span></div>
+          <div class="col-6"><span class="app-feat text-white d-block">Price drop alerts</span></div>
+          <div class="col-6"><span class="app-feat text-white d-block">Side-by-side comparisons</span></div>
+          <div class="col-6"><span class="app-feat text-white d-block">Chat with sellers</span></div>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+          <a href="#" class="app-btn"><span style="font-size:24px;">🍎</span><div><div style="font-size:10px;color:var(--slate);">Download on the</div><div style="font-size:14px;font-weight:800;">App Store</div></div></a>
+          <a href="#" class="app-btn"><span style="font-size:24px;">🤖</span><div><div style="font-size:10px;color:var(--slate);">Get it on</div><div style="font-size:14px;font-weight:800;">Google Play</div></div></a>
+        </div>
+      </div>
+      <div class="col-12 col-lg-6 text-center">
+        <div class="phone-mock">📱</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     NEWSLETTER (amber tint)
+══════════════════════════════════ -->
+<div class="nl-section py-4">
+  <div class="container-xl px-3">
+    <div class="row align-items-center g-3">
+      <div class="col-auto d-none d-sm-block"><span style="font-size:38px;">📬</span></div>
+      <div class="col">
+        <div class="font-display fw-bold" style="font-size:19px;color:var(--ink);">Get the Best Deals First</div>
+        <div style="font-size:13.5px;color:#4b5563;">Subscribe for sale alerts, new product drops &amp; exclusive discounts.</div>
+      </div>
+      <div class="col-12 col-md-auto">
+        <div class="d-flex border rounded-3 overflow-hidden" style="border-color:rgba(0,0,0,0.1)!important;">
+          <input type="email" class="nl-input form-control rounded-0" style="min-width:240px;font-size:13.5px;" placeholder="Enter your email address...">
+          <button class="btn text-ink fw-bold bg-amber-grad px-4 rounded-0" style="font-size:13.5px;white-space:nowrap;">Subscribe →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* Countdown to midnight */
+(function() {
+  function pad(n) { return String(n).padStart(2,'0'); }
+  var end = new Date(); end.setHours(23,59,59,0);
+  function tick() {
+    var d = Math.max(0, end - new Date());
+    var h = Math.floor(d/3600000), m = Math.floor((d%3600000)/60000), s = Math.floor((d%60000)/1000);
+    var eh=document.getElementById('tb-cd-h'), em=document.getElementById('tb-cd-m'), es=document.getElementById('tb-cd-s');
+    if(eh) eh.textContent=pad(h);
+    if(em) em.textContent=pad(m);
+    if(es) es.textContent=pad(s);
+  }
+  tick(); setInterval(tick,1000);
+})();
+</script>
+
+
+</main>
+</body>
+</html>
